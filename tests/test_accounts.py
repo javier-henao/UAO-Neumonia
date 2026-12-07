@@ -164,6 +164,20 @@ class TestAccountForms:
         assert not form.is_valid()
 
 
+class TestLogoutAccess:
+    def test_doctor_dashboard_has_logout_in_topbar(self, doctor_client):
+        response = doctor_client.get(reverse("core:dashboard"))
+        content = response.content.decode()
+        assert "Salir" in content
+        assert f'action="{reverse("accounts:logout")}"' in content
+
+    def test_patient_portal_has_logout_in_topbar(self, patient_client):
+        response = patient_client.get(reverse("patients:portal_history"))
+        content = response.content.decode()
+        assert "Salir" in content
+        assert f'action="{reverse("accounts:logout")}"' in content
+
+
 class TestAccountViews:
     def test_login_page_renders(self, client):
         response = client.get(reverse("accounts:login"))

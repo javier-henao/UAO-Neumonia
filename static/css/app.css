@@ -272,6 +272,15 @@ svg.icon {
 
 .topnav a:not(.btn) { color: var(--ink); text-decoration: none; padding-block: var(--space-2); }
 .topnav a:not(.btn):hover { text-decoration: underline; }
+.topnav .inline-form { display: flex; align-items: center; }
+.topnav .topnav__logout {
+  color: var(--ink);
+  text-decoration: none;
+  min-block-size: 2.75rem;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.topnav .topnav__logout:hover { text-decoration: underline; }
 
 .menu { position: relative; }
 

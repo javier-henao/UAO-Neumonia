@@ -97,6 +97,13 @@
           <a href="{% url 'core:patients_info' %}">Para pacientes</a>
           <a class="btn btn--small btn--primary" href="{% url 'accounts:login' %}">Acceder</a>
         {% endif %}
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}">Mi cuenta</a>
+          <form class="inline-form" method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="linklike topnav__logout" type="submit">Salir</button>
+          </form>
+        {% endif %}
       </nav>
 
       <details class="menu menu--theme">
