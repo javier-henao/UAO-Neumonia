@@ -102,3 +102,19 @@ Alternativa recomendada si el enunciado exige un número alto de PRs:
 - [ ] Volumen `/app/media` creado.
 - [ ] SMTP real probado con un buzón de pruebas.
 - [ ] Pesos del modelo verificados antes de desactivar el modo demo.
+
+## 7. Railway desde GitHub
+
+El servicio está conectado al repositorio y despliega desde `main`:
+
+```bash
+railway service source connect \
+  --repo javier-henao/UAO-Neumonia \
+  --branch main \
+  --service uao-neumonia
+```
+
+- URL: https://uao-neumonia-production.up.railway.app/
+- El modelo vive en el volumen `/app/data/model/conv_MLP_84.h5`.
+- Las imágenes y PDF viven en `/app/data/media`.
+- No se despliega con `railway up`; cada push a `main` dispara el build en Railway.

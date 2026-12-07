@@ -322,6 +322,20 @@ Detalle y Model Card en [`docs/modelo.md`](docs/modelo.md).
 
 ## Despliegue en Railway
 
+### Despliegue actual
+
+Railway está conectado al repositorio **`javier-henao/UAO-Neumonia`**, rama `main`. Cada push
+a `main` construye y despliega la imagen desde el código y el `Dockerfile` versionados en
+GitHub; no se usa `railway up` para publicar.
+
+- URL: **https://uao-neumonia-production.up.railway.app/**
+- Salud: **https://uao-neumonia-production.up.railway.app/salud/**
+- El modelo `conv_MLP_84.h5` vive en el volumen `/app/data`, no en Git.
+- Las radiografías y los PDF viven en `/app/data/media`.
+- La base de datos es el PostgreSQL administrado por Railway.
+
+### Configurar desde cero
+
 1. Crea un proyecto en Railway y agrega PostgreSQL.
 2. Conecta el repositorio; Railway detecta `Dockerfile` y `railway.json`.
 3. Define variables:
@@ -331,12 +345,20 @@ Detalle y Model Card en [`docs/modelo.md`](docs/modelo.md).
    - `DATABASE_URL` (la inyecta Railway).
    - `ML_DEMO_MODE=False` si vas a usar el modelo real.
    - Variables SMTP si se enviará correo real.
-4. Agrega un volumen persistente montado en `/app/media`.
-5. Para el modelo real: agrega otro volumen en `/app/artifacts` con
-   `model/conv_MLP_84.h5`, configura el build arg `INSTALL_ML=true` y
-   `ML_MODEL_PATH=/app/artifacts/model/conv_MLP_84.h5`.
-6. Verifica `/salud/` (`model_available: true`) y ejecuta `python manage.py createsuperuser`
+4. Agrega un volumen persistente montado en `/app/data` y sube
+   `model/conv_MLP_84.h5`; configura `ML_MODEL_PATH=/app/data/model/conv_MLP_84.h5` y
+   `DJANGO_MEDIA_ROOT=/app/data/media`.
+5. Verifica `/salud/` (`model_available: true`) y ejecuta `python manage.py createsuperuser`
    desde la consola.
+
+Conecta el servicio al repositorio para que cada push despliegue:
+
+```bash
+railway service source connect \
+  --repo javier-henao/UAO-Neumonia \
+  --branch main \
+  --service uao-neumonia
+```
 
 El contenedor aplica migraciones y `collectstatic` al arrancar (`scripts/start.sh`).
 
