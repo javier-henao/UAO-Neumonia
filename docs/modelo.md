@@ -4,15 +4,16 @@
 
 | Elemento | Estado |
 |---|---|
-| Pesos `.h5` | **No incluidos en el repositorio** |
-| Modo por defecto | `ML_DEMO_MODE=True` (heurística docente) |
-| Grad-CAM real | Disponible cuando existen pesos y TensorFlow |
+| Pesos `.h5` | **No versionados**. En el entorno local de desarrollo están en `artifacts/model/conv_MLP_84.h5` (112.4 MB, SHA-256 `d9548ff6fd2c…`). |
+| Modo por defecto del repositorio | `ML_DEMO_MODE=True` en `.env.example` (una copia nueva sin pesos funciona en demo). |
+| Modo del entorno local | `ML_DEMO_MODE=False`, con TensorFlow 2.22 y el modelo real cargado. |
+| Grad-CAM real | Verificado sobre `conv10_thisone`. |
 | Capa objetivo | `conv10_thisone` |
 | Orden de clases | `0` bacteriana, `1` normal, `2` viral |
 
 El repositorio original y las diapositivas del curso mencionan dos nombres distintos:
-`WilhemNet86.h5` y `conv_MLP_84.h5`. **No se debe asumir que son equivalentes.** Antes de
-activar el modelo hay que identificar el artefacto autorizado, su hash y el orden de clases.
+`WilhemNet86.h5` y `conv_MLP_84.h5`. El artefacto usado y verificado es
+**`conv_MLP_84.h5`**. No se debe asumir que ambos archivos son equivalentes.
 
 ## Arquitectura descrita por el proyecto original
 
@@ -29,39 +30,50 @@ Red convolucional basada en el trabajo de Pasa et al. para tamizaje de tuberculo
 ## Cómo activar el modelo real
 
 1. Obtén el archivo por el canal autorizado del curso. No lo subas a Git.
-2. Guárdalo fuera del repositorio o en `artifacts/model/` (ignorado por Git).
+2. Guárdalo en `artifacts/model/conv_MLP_84.h5` (ignorado por Git).
 3. Verifica el orden de clases con una imagen de control y la documentación del entrenamiento.
 4. Instala el extra de inferencia:
 
    ```bash
-   uv sync --extra ml
+   make install-ml
    ```
 
-5. Configura el entorno:
+5. Configura el entorno (`.env`):
 
    ```bash
    ML_DEMO_MODE=False
-   ML_MODEL_PATH=/ruta/absoluta/al/modelo.h5
+   # Opcional si usas otra ruta:
+   # ML_MODEL_PATH=/ruta/absoluta/al/conv_MLP_84.h5
    ```
 
-6. Comprueba la carga y una inferencia de humo:
+6. Comprueba la carga, las capas y una inferencia de humo:
 
    ```bash
-   uv run python manage.py shell -c "
-   from src.ml.load_model import load_model, model_version
-   from src.ml.integrator import analyze
-   from src.ml.read_img import read_image
-   m = load_model()
-   print('capas:', len(m.layers))
-   print('version:', model_version())
-   img = read_image('ruta/a/una/radiografia.png')
-   p = analyze(img.array)
-   print(p.label, p.probability, p.mode, p.model_version)
-   "
+   make model-status
+   uv run python manage.py model_status --predict ruta/a/una/radiografia.png
    ```
 
 7. Carga un estudio desde la interfaz y confirma que el PDF diga “Modelo entrenado” y que el
    mapa se etiquete como Grad-CAM.
+
+## Verificación técnica realizada
+
+| Prueba | Resultado |
+|---|---|
+| Carga del `.h5` | Correcta con TensorFlow 2.22 y Keras 3.16 |
+| Entrada / salida | `(None, 512, 512, 1)` / `(None, 3)` |
+| Capas | 57; `conv10_thisone` presente |
+| Predicción DICOM | Clase viral, probabilidad > 95 % |
+| Predicción JPEG | Clase bacteriana, probabilidad > 88 % |
+| Grad-CAM | Generado y superpuesto correctamente |
+| Tiempo de inferencia | Menos de 1 s tras cargar el modelo (CPU) |
+
+Estas cifras son una **prueba de humo técnica**, no una validación clínica. No demuestran
+sensibilidad, especificidad ni seguridad. En una de las pruebas el Grad-CAM concentró
+activación en bordes y material externo (electrodos), lo que refuerza la necesidad de auditar
+sesgos y artefactos antes de cualquier uso real.
+
+> Las radiografías usadas para la prueba no se versionan ni se incluyen en capturas públicas.
 
 ## Contrato de preprocesamiento
 
@@ -87,7 +99,7 @@ referencia y registra la advertencia; **no afirma que sea Grad-CAM**.
 
 | Campo | Valor |
 |---|---|
-| Nombre y versión | Pendiente |
+| Nombre y versión | `conv_MLP_84` · `h5-d9548ff6fd2c` |
 | Fuente de datos | Pendiente |
 | Tamaño y composición | Pendiente |
 | Métricas globales | Pendiente |

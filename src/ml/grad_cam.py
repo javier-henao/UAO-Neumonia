@@ -92,10 +92,16 @@ def make_gradcam_heatmap(batch: np.ndarray, model, layer_name: str = DEFAULT_LAY
         ) from exc
 
     gradient_model = tf.keras.models.Model(
-        inputs=model.inputs, outputs=[target_layer.output, model.output]
+        inputs=model.inputs[0], outputs=[target_layer.output, model.outputs[0]]
     )
     with tf.GradientTape() as tape:
-        conv_output, predictions = gradient_model(batch)
+        outputs = gradient_model(batch)
+        if isinstance(outputs, (list, tuple)):
+            conv_output, predictions = outputs[0], outputs[1]
+        else:  # pragma: no cover - backend con salida única
+            conv_output, predictions = outputs, model(batch)
+        if isinstance(predictions, (list, tuple)):
+            predictions = predictions[0]
         class_index = tf.argmax(predictions[0])
         class_channel = predictions[:, class_index]
 

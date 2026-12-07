@@ -46,6 +46,7 @@ class TestPublicPages:
         assert payload["database"] == "ok"
         assert payload["status"] == "ok"
         assert payload["demo_mode"] is True
+        assert payload["model_available"] is False
 
     def test_base_template_has_color_scheme(self, client):
         response = client.get(reverse("core:landing"))

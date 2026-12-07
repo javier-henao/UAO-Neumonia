@@ -22,6 +22,7 @@ def test_environment(settings, tmp_path):
     media.mkdir(parents=True, exist_ok=True)
     settings.MEDIA_ROOT = media
     settings.ML_DEMO_MODE = True
+    settings.ML_MODEL_PATH = tmp_path / "artifacts" / "missing.h5"
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     yield
 

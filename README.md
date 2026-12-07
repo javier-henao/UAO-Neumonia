@@ -7,7 +7,7 @@ portal del paciente, informes PDF versionados y trazabilidad auditable.
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-277%20pytest-0B4F4A)
+![Pruebas](https://img.shields.io/badge/pruebas-278%20pytest-0B4F4A)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2E7D32)
 
 > **Aviso educativo.** Este proyecto no es un dispositivo médico, no emite diagnósticos y no
@@ -89,7 +89,7 @@ distinguir usuarios. Esta versión conserva el flujo clínico del curso y lo lle
 | Base de datos | PostgreSQL 17 (`psycopg`) |
 | Imágenes | NumPy, OpenCV headless, pydicom, Pillow |
 | PDF | ReportLab |
-| Inferencia | TensorFlow/Keras como extra opcional (`uv sync --extra ml`) |
+| Inferencia | TensorFlow 2.22 / Keras 3.16 como extra (`make install-ml`) para el modelo real |
 | Calidad | Ruff, `ty`, pytest, pytest-django, pre-commit, GitHub Actions |
 | Despliegue | Docker, Docker Compose y Railway |
 
@@ -135,6 +135,26 @@ minutos. `make install` es el único paso que descarga dependencias.
 
 Cambia estas claves antes de cualquier despliegue público.
 
+#### Activar el modelo real
+
+El artefacto `conv_MLP_84.h5` (112 MB) no se versiona. Si lo tienes:
+
+```bash
+mkdir -p artifacts/model
+cp /ruta/autorizada/conv_MLP_84.h5 artifacts/model/
+make install-ml            # instala TensorFlow como extra
+# edita .env: ML_DEMO_MODE=False
+make model-status          # verifica ruta, versión, capas y clases
+```
+
+Predicción de humo sobre una radiografía:
+
+```bash
+uv run python manage.py model_status --predict /ruta/radiografia.dcm
+```
+
+Sin pesos, la app sigue en modo demostración y lo indica en pantalla y en el PDF.
+
 ### Comandos útiles
 
 ```bash
@@ -144,6 +164,8 @@ make test-cov      # pruebas con cobertura
 make seed          # datos de demostración (idempotente)
 make run           # servidor en 127.0.0.1:8765
 make migrate       # aplica migraciones
+make install-ml    # TensorFlow para el modelo real
+make model-status  # diagnóstico del artefacto .h5
 make superuser     # crea un administrador
 make deploy-check  # verifica configuración de producción
 ```
@@ -221,7 +243,7 @@ cubierto por pruebas.
 make check
 ```
 
-- **277 pruebas** con pytest y patrón AAA.
+- **278 pruebas** con pytest y patrón AAA.
 - Cobertura de modelos, formularios, servicios, pipeline de imágenes, PDF, correo,
   permisos, accesos, comandos y flujo clínico completo.
 - Ruff para lint y formato; `ty` para tipos (con las reglas de Django documentadas en
@@ -236,21 +258,35 @@ uv run pre-commit run --all-files
 
 ## Modo demostración y modelo real
 
-Sin los pesos entrenados, la aplicación funciona en **modo demostración**: una heurística
-docente calcula una distribución de probabilidad y genera un mapa de referencia. La interfaz,
-el PDF y la bitácora lo etiquetan como demostración. **No se inventan resultados clínicos.**
+El proyecto quedó **verificado con el modelo real** `conv_MLP_84.h5` (112 MB, SHA-256
+`d9548ff6…`): carga en Keras, predice las tres clases y calcula Grad-CAM sobre
+`conv10_thisone`. Los pesos **no se versionan**; viven en `artifacts/model/` y están ignorados
+por Git.
 
-Para activar el modelo real:
+### Activar el modelo en una copia nueva
 
-1. Descarga el artefacto autorizado (`conv_MLP_84.h5` o `WilhemNet86.h5`; el README original
-   y las diapositivas mencionan nombres distintos).
-2. Verifica el orden de clases (`0 bacteriana`, `1 normal`, `2 viral`) y la capa
-   `conv10_thisone` usada por Grad-CAM.
-3. Instala el extra: `uv sync --extra ml`.
-4. Configura `ML_MODEL_PATH` y `ML_DEMO_MODE=False`.
-5. Ejecuta una prueba de humo y registra la versión del modelo.
+1. Coloca el artefacto autorizado en `artifacts/model/conv_MLP_84.h5`.
+2. Instala el extra: `make install-ml` (`uv sync --extra ml`).
+3. Edita `.env`: `ML_DEMO_MODE=False`.
+4. Verifica:
 
-Detalle y checklist en [`docs/modelo.md`](docs/modelo.md).
+   ```bash
+   make model-status
+   uv run python manage.py model_status --predict /ruta/radiografia.dcm
+   ```
+
+5. Procesa un estudio desde la interfaz. El resultado debe indicar **Modelo entrenado** y
+   **Grad-CAM**, no “demostración”.
+
+Sin pesos, la aplicación sigue en **modo demostración**: una heurística docente calcula una
+distribución y un mapa de referencia. La pantalla, el PDF y la bitácora lo etiquetan como
+demostración. **No se inventan resultados clínicos.**
+
+> El repositorio original menciona `WilhemNet86.h5`; las diapositivas y el artefacto del curso
+> usan `conv_MLP_84.h5`. Son nombres distintos: verifica siempre el archivo y el orden de
+> clases (`0 bacteriana`, `1 normal`, `2 viral`).
+
+Detalle y Model Card en [`docs/modelo.md`](docs/modelo.md).
 
 ## Despliegue en Railway
 
@@ -261,10 +297,14 @@ Detalle y checklist en [`docs/modelo.md`](docs/modelo.md).
    - `DJANGO_ALLOWED_HOSTS` con el dominio de Railway.
    - `DJANGO_CSRF_TRUSTED_ORIGINS=https://<dominio>`.
    - `DATABASE_URL` (la inyecta Railway).
-   - `ML_DEMO_MODE=True` mientras no haya pesos validados.
+   - `ML_DEMO_MODE=False` si vas a usar el modelo real.
    - Variables SMTP si se enviará correo real.
 4. Agrega un volumen persistente montado en `/app/media`.
-5. Verifica `/salud/` y ejecuta `python manage.py createsuperuser` desde la consola.
+5. Para el modelo real: agrega otro volumen en `/app/artifacts` con
+   `model/conv_MLP_84.h5`, configura el build arg `INSTALL_ML=true` y
+   `ML_MODEL_PATH=/app/artifacts/model/conv_MLP_84.h5`.
+6. Verifica `/salud/` (`model_available: true`) y ejecuta `python manage.py createsuperuser`
+   desde la consola.
 
 El contenedor aplica migraciones y `collectstatic` al arrancar (`scripts/start.sh`).
 
@@ -291,7 +331,7 @@ UAO-Neumonia/
 │   └── ml/                  # pipeline de imágenes
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS, fuentes Atkinson
-├── tests/                   # 277 pruebas
+├── tests/                   # 278 pruebas
 ├── docs/                    # arquitectura, modelo, capturas, legado
 ├── scripts/start.sh
 ├── .github/                 # CI, PR, issues, Dependabot

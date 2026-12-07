@@ -14,7 +14,12 @@ RUN apt-get update \
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /uvx /bin/
 
 COPY pyproject.toml uv.lock .python-version README.md ./
-RUN uv sync --frozen --no-dev
+ARG INSTALL_ML=false
+RUN if [ "$INSTALL_ML" = "true" ]; then \
+      uv sync --frozen --no-dev --extra ml; \
+    else \
+      uv sync --frozen --no-dev; \
+    fi
 
 ENV PATH="/app/.venv/bin:$PATH"
 

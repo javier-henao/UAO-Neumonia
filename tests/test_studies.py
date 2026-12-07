@@ -139,6 +139,17 @@ class TestStudyServices:
         assert study.predictor_mode == "demo"
         assert study.model_version.startswith("demo-")
 
+    def test_create_study_without_model_keeps_draft(
+        self, patient, doctor, uploaded_image, settings, tmp_path
+    ):
+        settings.ML_DEMO_MODE = False
+        settings.ML_MODEL_PATH = tmp_path / "no-existe.h5"
+        study = services.create_study(patient=patient, user=doctor, uploaded_file=uploaded_image)
+        assert study.status == Study.Status.DRAFT
+        assert study.prediction == ""
+        assert "modelo" in study.notes.lower()
+        assert study.events.filter(kind=StudyEvent.Kind.CREATED).exists()
+
     def test_process_published_study_raises(self, published_study, doctor):
         with pytest.raises(services.StudyAlreadyPublished):
             services.process_study(published_study, doctor)

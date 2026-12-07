@@ -52,6 +52,8 @@ def dashboard(request):
 def health(request):
     from django.db import connection
 
+    from src.ml.load_model import model_exists
+
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
@@ -63,6 +65,7 @@ def health(request):
         "status": "ok" if database_ok else "degraded",
         "database": "ok" if database_ok else "error",
         "demo_mode": bool(settings.ML_DEMO_MODE),
+        "model_available": model_exists(),
         "version": "0.2.0",
     }
     return JsonResponse(payload, status=200 if database_ok else 503)

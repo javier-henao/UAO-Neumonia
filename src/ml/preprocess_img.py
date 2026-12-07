@@ -35,11 +35,19 @@ def to_grayscale(array: np.ndarray) -> np.ndarray:
     raise PreprocessError("Se esperaba una imagen 2D o RGB de tres canales.")
 
 
-def resize(array: np.ndarray, size: int = IMAGE_SIZE) -> np.ndarray:
+def resize(
+    array: np.ndarray, size: int = IMAGE_SIZE, interpolation: int | None = None
+) -> np.ndarray:
     if size <= 0:
         raise PreprocessError("El tamaño de salida debe ser positivo.")
     cv = _require_cv2()
-    return cv.resize(array, (size, size), interpolation=cv.INTER_AREA)
+    method = cv.INTER_LINEAR if interpolation is None else interpolation
+    return cv.resize(array, (size, size), interpolation=method)
+
+
+def resize_for_display(array: np.ndarray, size: int = IMAGE_SIZE) -> np.ndarray:
+    cv = _require_cv2()
+    return resize(array, size=size, interpolation=cv.INTER_AREA)
 
 
 def apply_clahe(gray: np.ndarray) -> np.ndarray:
@@ -66,7 +74,7 @@ def preprocess_image(array: np.ndarray, size: int = IMAGE_SIZE) -> np.ndarray:
 
 def display_image(array: np.ndarray, size: int = IMAGE_SIZE) -> np.ndarray:
     """Versión uint8 RGB para guardar o mostrar sin alterar el pipeline."""
-    resized = resize(np.asarray(array), size=size)
+    resized = resize_for_display(np.asarray(array), size=size)
     if resized.ndim == 2:
         return np.stack([resized, resized, resized], axis=-1)
     return resized[:, :, :3]

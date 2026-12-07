@@ -20,7 +20,7 @@
 | **Autoría** | Javier Henao — javier.henao@outlook.com |
 | **Licencia** | MIT |
 | **Rama principal** | `main` |
-| **Estado** | MVP funcional local, listo para despliegue en Railway |
+| **Estado** | MVP funcional local con modelo real verificado |
 
 ## 1. Propósito y no-propósito
 
@@ -81,7 +81,7 @@ y las certificaciones sanitarias correspondientes.
 | **Pre-commit** | pre-commit |
 | **PDF** | ReportLab |
 | **Visión artificial** | NumPy, OpenCV headless, pydicom, Pillow |
-| **Inferencia opcional** | TensorFlow / Keras (`uv sync --extra ml`) |
+| **Inferencia opcional** | TensorFlow 2.22 / Keras 3.16 (`make install-ml`); modelo real verificado |
 | **Estáticos** | WhiteNoise |
 | **Servidor** | Gunicorn |
 | **Despliegue** | Docker + Railway |
@@ -102,7 +102,7 @@ UAO-Neumonia/
 │   └── ml/                  # seis módulos del curso
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS y fuentes Atkinson Hyperlegible
-├── tests/                   # 277 pruebas
+├── tests/                   # 278 pruebas
 ├── docs/                    # arquitectura, modelo y material legado
 ├── scripts/start.sh         # migraciones + collectstatic + Gunicorn
 ├── .github/                 # CI, PR, issues, Dependabot, labels
@@ -190,6 +190,7 @@ git push
 | 2026-12-06 | Informes versionados | Reimprimir no debe sobrescribir el documento anterior |
 | 2026-12-06 | Correo con consentimiento y registro de intentos | Privacidad y trazabilidad |
 | 2026-12-06 | Ignorar reglas de `ty` para descriptores de Django | Evita falsos positivos sin `django-stubs` |
+| 2026-12-06 | Activar `conv_MLP_84.h5` y corregir Grad-CAM para Keras 3 | El artefacto del curso estaba disponible; se verificó con DICOM y JPEG y se ajustó la lectura de `model.outputs` |
 
 ## 10. Roadmap y tareas pendientes
 
@@ -197,9 +198,10 @@ git push
 - [x] Pipeline de imágenes y Grad-CAM.
 - [x] PDF clínico y envío por correo.
 - [x] Bitácora por estudio y versionado de informes.
-- [x] 277 pruebas automatizadas.
+- [x] 278 pruebas automatizadas.
 - [x] Docker, Compose y configuración de Railway.
-- [ ] Obtener los pesos autorizados del modelo y verificar el orden de clases.
+- [x] Verificar los pesos autorizados (`conv_MLP_84.h5`) y el orden de clases.
+- [x] Verificar Grad-CAM real con DICOM y JPEG.
 - [ ] Publicar el repositorio, proteger `main` y abrir los Pull Requests acordados.
 - [ ] Configurar SMTP real y dominio verificado.
 - [ ] Validación con comité de ética antes de usar datos reales.

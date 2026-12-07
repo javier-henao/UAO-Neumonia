@@ -5,8 +5,8 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev pre-commit-install pre-commit lint format format-check \
-        typecheck test test-cov check db-create migrate makemigrations seed run \
+.PHONY: help install install-ml dev pre-commit-install pre-commit lint format format-check \
+        typecheck test test-cov check db-create migrate makemigrations seed run model-status \
         superuser deploy-check docker-build docker-up docker-down clean
 
 help: ## Muestra esta ayuda
@@ -14,6 +14,9 @@ help: ## Muestra esta ayuda
 
 install: ## Sincroniza el entorno virtual e instala dependencias
 	uv sync
+
+install-ml: ## Instala TensorFlow para usar el modelo real
+	uv sync --extra ml
 
 dev: install pre-commit-install ## Prepara el entorno de desarrollo (sync + hooks)
 
@@ -57,6 +60,9 @@ seed: ## Carga datos de demostración (idempotente)
 
 run: ## Levanta el servidor de desarrollo en 127.0.0.1:8765
 	uv run python manage.py runserver 127.0.0.1:8765
+
+model-status: ## Verifica el modelo real y opcionalmente predice una imagen
+	uv run python manage.py model_status
 
 superuser: ## Crea un superusuario
 	uv run python manage.py createsuperuser

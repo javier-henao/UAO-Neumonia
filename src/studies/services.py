@@ -11,6 +11,7 @@ from django.utils import timezone
 from PIL import Image
 
 from src.ml.integrator import analyze
+from src.ml.load_model import ModelUnavailable
 from src.ml.read_img import ImageReadError, read_image
 from src.studies.models import Study, StudyEvent
 
@@ -85,7 +86,7 @@ def create_study(*, patient, user, uploaded_file, study_date=None) -> Study:
     )
     try:
         process_study(study, user)
-    except (ImageReadError, StudyError, OSError) as exc:
+    except (ImageReadError, StudyError, OSError, ModelUnavailable) as exc:
         logger.warning("Estudio %s sin procesar: %s", study.pk, exc)
         study.notes = f"Error de procesamiento: {exc}"[:2000]
         study.save(update_fields=["notes"])
