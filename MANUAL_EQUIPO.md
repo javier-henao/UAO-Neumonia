@@ -15,39 +15,39 @@ PDF trazable. El paciente consulta únicamente sus propios estudios publicados.
 No es un dispositivo médico. No emite diagnósticos definitivos y no reemplaza la lectura de un
 profesional. No se usan datos reales en el repositorio.
 
-| Dato | Valor |
-|---|---|
-| Curso | Desarrollo de Proyectos de Inteligencia Artificial, UAO 2026-6B |
-| Repositorio | https://github.com/javier-henao/UAO-Neumonia (privado) |
-| Aplicación | https://uao-neumonia-production.up.railway.app/ |
-| Salud | https://uao-neumonia-production.up.railway.app/salud/ |
-| Stack | Python 3.13, Django 5.2, PostgreSQL 17, TensorFlow 2.22 opcional, Railway |
-| Estado | Funcional en local y en Railway; CI en verde |
+| Dato        | Valor                                                                     |
+| ----------- | ------------------------------------------------------------------------- |
+| Curso       | Desarrollo de Proyectos de Inteligencia Artificial, UAO 2026-6B           |
+| Repositorio | https://github.com/javier-henao/UAO-Neumonia (privado)                    |
+| Aplicación | https://uao-neumonia-production.up.railway.app/                           |
+| Salud       | https://uao-neumonia-production.up.railway.app/salud/                     |
+| Stack       | Python 3.13, Django 5.2, PostgreSQL 17, TensorFlow 2.22 opcional, Railway |
+| Estado      | Funcional en local y en Railway; CI en verde                              |
 
 ## 2. Equipo y responsabilidades
 
 Las responsabilidades son un punto de partida; el equipo puede rotarlas. Lo importante es que
 cada PR tenga un responsable y una revisión.
 
-| Persona | GitHub | Responsabilidad principal | Respaldo |
-|---|---|---|---|
-| Javier Henao | `@javier-henao` | Arquitectura, backend, modelo, Railway y repositorio | Daniela / Jorge |
-| Daniela Olave | `@danielaolave-dot` | Interfaz, accesibilidad, flujo del paciente y documentación | Jorge / Javier |
-| Jorge Gutiérrez | `@jorgeenrgutierrez-gif` | Pruebas, validación de datos, revisión de PRs y QA | Daniela / Javier |
+| Persona          | GitHub                     | Responsabilidad principal                                    | Respaldo         |
+| ---------------- | -------------------------- | ------------------------------------------------------------ | ---------------- |
+| Javier Henao     | `@javier-henao`          | Arquitectura, backend, modelo, Railway y repositorio         | Daniela / Jorge  |
+| Daniela Olave    | `@danielaolave-dot`      | Interfaz, accesibilidad, flujo del paciente y documentación | Jorge / Javier   |
+| Jorge Gutiérrez | `@jorgeenrgutierrez-gif` | Pruebas, validación de datos, revisión de PRs y QA         | Daniela / Javier |
 
 **Regla de revisión:** ningún cambio se fusiona sin que otra persona lo haya leído. Si el
 cambio toca el modelo, la privacidad o el PDF, la revisión es obligatoria antes del merge.
 
 ## 3. Accesos y enlaces
 
-| Recurso | Dónde | Quién administra |
-|---|---|---|
-| Repositorio GitHub | `javier-henao/UAO-Neumonia` | Javier |
-| Proyecto Railway | `uao-neumonia` | Javier |
-| Modelo local | `artifacts/model/conv_MLP_84.h5` | Javier |
-| Volumen Railway | `/app/data` (modelo + media) | Javier |
-| Credenciales de administrador | Canal seguro, no en Git | Javier |
-| SMTP | Pendiente de configurar | Javier |
+| Recurso                       | Dónde                             | Quién administra |
+| ----------------------------- | ---------------------------------- | ----------------- |
+| Repositorio GitHub            | `javier-henao/UAO-Neumonia`      | Javier            |
+| Proyecto Railway              | `uao-neumonia`                   | Javier            |
+| Modelo local                  | `artifacts/model/conv_MLP_84.h5` | Javier            |
+| Volumen Railway               | `/app/data` (modelo + media)     | Javier            |
+| Credenciales de administrador | Canal seguro, no en Git            | Javier            |
+| SMTP                          | Pendiente de configurar            | Javier            |
 
 No escribas contraseñas, tokens, datos de pacientes ni el archivo `.h5` en el repositorio.
 
@@ -55,19 +55,19 @@ No escribas contraseñas, tokens, datos de pacientes ni el archivo `.h5` en el r
 
 Este manual se actualiza **cuando cambie el proyecto**. No es un documento de una sola vez.
 
-| Si cambia… | Actualiza esta sección |
-|---|---|
-| Un comando del `Makefile` | 6. Comandos |
+| Si cambia…                                | Actualiza esta sección           |
+| ------------------------------------------ | --------------------------------- |
+| Un comando del `Makefile`                | 6. Comandos                       |
 | Una variable de entorno o `.env.example` | 5. Puesta en marcha y 13. Railway |
-| La arquitectura, apps o módulos | 7. Arquitectura |
-| Un rol, permiso o flujo | 8. Flujos de la aplicación |
-| El modelo, sus pesos o el modo demo | 9. Modelo |
-| El PDF, el correo o la auditoría | 10. PDF, correo y trazabilidad |
-| Las pruebas o la CI | 11. Calidad y CI |
-| Las reglas de ramas, PR o merge | 12. Git y PRs |
-| Railway, el dominio o los volúmenes | 13. Railway desde GitHub |
-| Un integrante o una responsabilidad | 2. Equipo |
-| Cualquier cambio relevante | 17. Registro de cambios |
+| La arquitectura, apps o módulos           | 7. Arquitectura                   |
+| Un rol, permiso o flujo                    | 8. Flujos de la aplicación       |
+| El modelo, sus pesos o el modo demo        | 9. Modelo                         |
+| El PDF, el correo o la auditoría          | 10. PDF, correo y trazabilidad    |
+| Las pruebas o la CI                        | 11. Calidad y CI                  |
+| Las reglas de ramas, PR o merge            | 12. Git y PRs                     |
+| Railway, el dominio o los volúmenes       | 13. Railway desde GitHub          |
+| Un integrante o una responsabilidad        | 2. Equipo                         |
+| Cualquier cambio relevante                 | 17. Registro de cambios           |
 
 **Cómo se hace:** agrega una fila en el registro de cambios, ajusta las secciones afectadas y
 menciona el manual en la descripción del PR. La workflow `Manual del equipo` falla si un PR
@@ -156,14 +156,14 @@ Django (Gunicorn)
 
 ### Apps y responsabilidades
 
-| App | Responsabilidad | No hace |
-|---|---|---|
-| `core` | Portada, panel, salud, middleware | Inferencia |
-| `accounts` | Usuario, roles, login por usuario o correo | Datos clínicos |
-| `patients` | Paciente, consentimientos, portal | PDF |
-| `studies` | Estudio, carga, orquestación, eventos | Renderizar PDF |
-| `reports` | PDF, correo, entregas | Leer imágenes crudas |
-| `ml` | Pipeline de imágenes y explicabilidad | Acceso a base de datos |
+| App          | Responsabilidad                            | No hace                |
+| ------------ | ------------------------------------------ | ---------------------- |
+| `core`     | Portada, panel, salud, middleware          | Inferencia             |
+| `accounts` | Usuario, roles, login por usuario o correo | Datos clínicos        |
+| `patients` | Paciente, consentimientos, portal          | PDF                    |
+| `studies`  | Estudio, carga, orquestación, eventos     | Renderizar PDF         |
+| `reports`  | PDF, correo, entregas                      | Leer imágenes crudas  |
+| `ml`       | Pipeline de imágenes y explicabilidad     | Acceso a base de datos |
 
 ### Modelo de datos
 
@@ -206,16 +206,16 @@ validan también en cada vista y descarga; el admin no es la única barrera.
 
 ## 9. Modelo
 
-| Elemento | Valor |
-|---|---|
-| Artefacto | `conv_MLP_84.h5` |
-| Tamaño | 112.4 MB |
-| SHA-256 | `d9548ff6fd2c…` |
-| Entrada / salida | `(None, 512, 512, 1)` / `(None, 3)` |
-| Capa Grad-CAM | `conv10_thisone` |
-| Clases | `0` bacteriana, `1` normal, `2` viral |
-| Modo local | `ML_DEMO_MODE=False` con TensorFlow instalado |
-| Modo Railway | modelo en `/app/data/model/conv_MLP_84.h5` |
+| Elemento         | Valor                                           |
+| ---------------- | ----------------------------------------------- |
+| Artefacto        | `conv_MLP_84.h5`                              |
+| Tamaño          | 112.4 MB                                        |
+| SHA-256          | `d9548ff6fd2c…`                              |
+| Entrada / salida | `(None, 512, 512, 1)` / `(None, 3)`         |
+| Capa Grad-CAM    | `conv10_thisone`                              |
+| Clases           | `0` bacteriana, `1` normal, `2` viral     |
+| Modo local       | `ML_DEMO_MODE=False` con TensorFlow instalado |
+| Modo Railway     | modelo en `/app/data/model/conv_MLP_84.h5`    |
 
 ### Activar el modelo real
 
@@ -310,16 +310,16 @@ workflow `Eliminar rama fusionada` es el respaldo.
 Railway está conectado al repositorio `javier-henao/UAO-Neumonia`, rama `main`. **Cada push a
 `main` construye y despliega desde GitHub**; no se usa `railway up` para publicar.
 
-| Elemento | Valor |
-|---|---|
-| URL | https://uao-neumonia-production.up.railway.app/ |
-| Salud | https://uao-neumonia-production.up.railway.app/salud/ |
-| Fuente | GitHub `javier-henao/UAO-Neumonia`, `main` |
-| Dockerfile | `Dockerfile` del repositorio |
-| Volumen | `/app/data` (modelo y media) |
-| Modelo | `/app/data/model/conv_MLP_84.h5` |
-| Media | `/app/data/media` |
-| Base de datos | PostgreSQL de Railway |
+| Elemento      | Valor                                                 |
+| ------------- | ----------------------------------------------------- |
+| URL           | https://uao-neumonia-production.up.railway.app/       |
+| Salud         | https://uao-neumonia-production.up.railway.app/salud/ |
+| Fuente        | GitHub `javier-henao/UAO-Neumonia`, `main`        |
+| Dockerfile    | `Dockerfile` del repositorio                        |
+| Volumen       | `/app/data` (modelo y media)                        |
+| Modelo        | `/app/data/model/conv_MLP_84.h5`                    |
+| Media         | `/app/data/media`                                   |
+| Base de datos | PostgreSQL de Railway                                 |
 
 ### Variables del servicio
 
@@ -363,20 +363,20 @@ railway service source connect --repo javier-henao/UAO-Neumonia --branch main --
 
 ## 15. Problemas frecuentes
 
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| `connection refused` a PostgreSQL | Servicio apagado | `pg_isready`; inicia PostgreSQL o `docker compose up db` |
-| `database "uao_neumonia" does not exist` | No se creó | `createdb uao_neumonia` |
-| `DisallowedHost` | Host no permitido | Agrega el dominio a `DJANGO_ALLOWED_HOSTS` |
-| Error CSRF en Railway | Origen no confiable | Agrega `https://<dominio>` a `DJANGO_CSRF_TRUSTED_ORIGINS` |
-| El modelo no carga | Sin pesos o sin TensorFlow | `make install-ml`, revisa `ML_MODEL_PATH`, `make model-status` |
-| Predicción “demo” | `ML_DEMO_MODE=True` | Cambia a `False` y reinicia |
-| El correo no llega | Backend consola | Configura SMTP y ejecuta `make email-test` |
-| PDF no aparece | Estudio sin publicar o sin informe | Publica y genera el PDF |
-| El paciente no entra | Sin cuenta de portal | Créala desde el expediente del paciente |
-| Puerto 8765 ocupado | Otro proceso | `lsof -i :8765`; usa otro puerto |
-| Railway no despliega | Push no llegó a `main` o build falló | Revisa `railway logs` y la pestaña Actions |
-| CI rojo por manual | PR tocó código sin actualizar el manual | Actualiza `MANUAL_EQUIPO.md` y registra el cambio |
+| Síntoma                                   | Causa probable                            | Solución                                                            |
+| ------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------- |
+| `connection refused` a PostgreSQL        | Servicio apagado                          | `pg_isready`; inicia PostgreSQL o `docker compose up db`         |
+| `database "uao_neumonia" does not exist` | No se creó                               | `createdb uao_neumonia`                                            |
+| `DisallowedHost`                         | Host no permitido                         | Agrega el dominio a `DJANGO_ALLOWED_HOSTS`                         |
+| Error CSRF en Railway                      | Origen no confiable                       | Agrega `https://<dominio>` a `DJANGO_CSRF_TRUSTED_ORIGINS`       |
+| El modelo no carga                         | Sin pesos o sin TensorFlow                | `make install-ml`, revisa `ML_MODEL_PATH`, `make model-status` |
+| Predicción “demo”                       | `ML_DEMO_MODE=True`                     | Cambia a `False` y reinicia                                        |
+| El correo no llega                         | Backend consola                           | Configura SMTP y ejecuta `make email-test`                         |
+| PDF no aparece                             | Estudio sin publicar o sin informe        | Publica y genera el PDF                                              |
+| El paciente no entra                       | Sin cuenta de portal                      | Créala desde el expediente del paciente                             |
+| Puerto 8765 ocupado                        | Otro proceso                              | `lsof -i :8765`; usa otro puerto                                   |
+| Railway no despliega                       | Push no llegó a `main` o build falló  | Revisa `railway logs` y la pestaña Actions                        |
+| CI rojo por manual                         | PR tocó código sin actualizar el manual | Actualiza `MANUAL_EQUIPO.md` y registra el cambio                  |
 
 ## 16. Checklist antes de fusionar
 
@@ -393,9 +393,9 @@ railway service source connect --repo javier-henao/UAO-Neumonia --branch main --
 
 ## 17. Registro de cambios
 
-| Fecha | Versión | Cambio | Autor |
-|---|---|---|---|
-| 2026-12-07 | 1.0 | Manual inicial: equipo, arquitectura, comandos, modelo real, CI, Railway desde GitHub y regla de ramas | Javier Henao |
+| Fecha      | Versión | Cambio                                                                                                 | Autor        |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------ | ------------ |
+| 2026-12-07 | 1.0      | Manual inicial: equipo, arquitectura, comandos, modelo real, CI, Railway desde GitHub y regla de ramas | Javier Henao |
 
 > Agrega una fila por cada actualización. No borres el historial.
 
