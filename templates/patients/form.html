@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "edit" %}Editar paciente{% else %}Registrar paciente{% endif %} — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>{% if mode == "edit" %}Editar paciente{% else %}Registrar paciente{% endif %}</h1>
+    <p>La cédula identifica al paciente y titula su informe. Verifica los datos antes de guardar.</p>
+  </div>
+  <div class="page-head__actions">
+    {% if patient %}
+      <a class="btn btn--ghost" href="{% url 'patients:detail' patient.cedula %}">Volver al expediente</a>
+    {% else %}
+      <a class="btn btn--ghost" href="{% url 'patients:list' %}">Volver a la lista</a>
+    {% endif %}
+  </div>
+</header>
+
+<section class="panel">
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+
+    <fieldset class="form-section">
+      <legend>Identificación</legend>
+      <div class="grid-2">
+        {% include "partials/field.html" with field=form.first_name %}
+        {% include "partials/field.html" with field=form.last_name %}
+        {% include "partials/field.html" with field=form.cedula %}
+        {% include "partials/field.html" with field=form.birth_date %}
+        {% include "partials/field.html" with field=form.sex %}
+      </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>Contacto</legend>
+      <div class="grid-2">
+        {% include "partials/field.html" with field=form.email %}
+        {% include "partials/field.html" with field=form.phone %}
+      </div>
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>Consentimientos</legend>
+      {% include "partials/field.html" with field=form.consent_data %}
+      {% include "partials/field.html" with field=form.consent_email %}
+      <p class="help u-mb-0">
+        El consentimiento de datos es obligatorio para registrar información
+        clínica. El envío por correo es opcional y puede revocarse.
+      </p>
+    </fieldset>
+
+    {% include "partials/field.html" with field=form.notes %}
+
+    <div class="form__actions">
+      <button class="btn btn--primary" type="submit">
+        {% if mode == "edit" %}Guardar cambios{% else %}Registrar paciente{% endif %}
+      </button>
+      <a class="linklike" href="{% url 'patients:list' %}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

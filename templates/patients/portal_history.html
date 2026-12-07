@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Mi historial — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Mi historial</h1>
+    <p>{{ patient.full_name }}. Cédula {{ patient.cedula }}.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="{% url 'patients:portal_profile' %}">Mis datos</a>
+  </div>
+</header>
+
+{% if studies %}
+  <div class="stack">
+    {% for study in studies %}
+      <article class="panel" aria-labelledby="study-{{ study.pk }}">
+        <div class="panel__head">
+          <div>
+            <h2 id="study-{{ study.pk }}">Estudio del {{ study.study_date|date:"d/m/Y" }}</h2>
+            <p class="u-small u-muted u-mb-0">Publicado el {{ study.published_at|date:"d/m/Y H:i" }}.</p>
+          </div>
+          <span class="badge badge--ok">Revisado</span>
+        </div>
+
+        <div class="study-grid">
+          <div>
+            <p class="u-mb-2">
+              <strong>Resultado del apoyo diagnóstico:</strong>
+              {{ study.get_prediction_display }}
+              <span class="u-muted">({{ study.probability_percent }})</span>
+            </p>
+            <p class="u-mb-0"><strong>Impresión del profesional:</strong></p>
+            <p>{{ study.professional_impression }}</p>
+            <p class="u-mb-0"><strong>Recomendaciones:</strong></p>
+            <p class="u-mb-0">{{ study.recommendations }}</p>
+          </div>
+          <div class="images">
+            <figure class="figure">
+              <img src="{% url 'studies:original_image' study.pk %}" alt="Radiografía de tórax del estudio del {{ study.study_date|date:'d/m/Y' }}" loading="lazy" width="512" height="512">
+              <figcaption>Radiografía original.</figcaption>
+            </figure>
+            {% if study.heatmap_image %}
+              <figure class="figure">
+                <img src="{% url 'studies:heatmap_image' study.pk %}" alt="Mapa de calor del estudio del {{ study.study_date|date:'d/m/Y' }}" loading="lazy" width="512" height="512">
+                <figcaption>{% if study.predictor_mode == "demo" %}Mapa de referencia (modo demo).{% else %}Mapa Grad-CAM.{% endif %}</figcaption>
+              </figure>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="actions u-mt-4">
+          {% with report=study.reports.first %}
+            {% if report %}
+              <a class="btn btn--primary" href="{% url 'reports:download' study.pk report.version %}">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+                Descargar informe PDF
+              </a>
+            {% else %}
+              <span class="u-small u-muted">El informe estará disponible cuando el profesional lo genere.</span>
+            {% endif %}
+          {% endwith %}
+          <a class="linklike u-small" href="{% url 'studies:detail' study.pk %}">Ver el detalle del estudio</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p>Aún no tienes estudios publicados. Cuando un profesional revise tu radiografía, aparecerá aquí.</p>
+    <a class="btn btn--ghost" href="{% url 'core:patients_info' %}">Cómo funciona el portal</a>
+  </div>
+{% endif %}
+
+<section class="alert alert--info u-mt-4" aria-labelledby="care-title">
+  <strong id="care-title">Antes de interpretar el resultado</strong>
+  <p class="u-mb-0">
+    Este informe es un apoyo educativo y no un diagnóstico. Compártelo con tu
+    médico. Si tienes fiebre alta, dificultad para respirar o dolor en el pecho,
+    busca atención médica de inmediato.
+  </p>
+</section>
+{% endblock %}

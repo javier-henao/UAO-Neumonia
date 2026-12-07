@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Privacidad y datos — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Privacidad y datos</h1>
+    <p>Cómo tratamos la información clínica en un proyecto académico.</p>
+  </div>
+</header>
+
+<div class="stack">
+  <section class="panel">
+    <h2>Qué datos guardamos</h2>
+    <p>
+      Identificación del paciente (nombre, cédula, fecha de nacimiento, sexo),
+      datos de contacto, la radiografía cargada, el mapa de calor, la
+      probabilidad del modelo, la revisión del profesional y la bitácora de
+      acciones sobre cada estudio.
+    </p>
+    <p class="u-mb-0">
+      No usamos las imágenes para entrenar modelos sin una autorización
+      específica y un protocolo ético aprobado.
+    </p>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h2>Quién puede verlos</h2>
+      <ul class="u-mb-0">
+        <li>El profesional autenticado que atiende el estudio.</li>
+        <li>El paciente, únicamente sobre sus propios estudios publicados.</li>
+        <li>Administración, para soporte y auditoría.</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>Dónde viven los archivos</h2>
+      <p class="u-mb-0">
+        En almacenamiento privado del servidor, nunca en el repositorio de
+        código. La base de datos PostgreSQL conserva metadatos, versiones y
+        eventos. El repositorio solo contiene código y documentación.
+      </p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Conservación y derechos</h2>
+    <p>
+      Conservamos los datos mientras dure el proyecto académico o hasta que el
+      paciente solicite su eliminación. Puedes pedir acceso, corrección,
+      eliminación o revocar la autorización de envío por correo escribiendo a
+      <a href="mailto:{{ support_email }}">{{ support_email }}</a>.
+    </p>
+    <p class="u-mb-0">
+      El tratamiento sigue los principios de la Ley 1581 de 2012 de Colombia y
+      las políticas de tratamiento de datos de la Universidad Autónoma de
+      Occidente.
+    </p>
+  </section>
+
+  <section class="alert" aria-labelledby="sec-title">
+    <strong id="sec-title">Medidas técnicas</strong>
+    <p class="u-mb-0">
+      Autenticación obligatoria, cookies seguras en producción, control de
+      acceso por rol, nombres de archivo no adivinables, verificación de
+      propiedad en cada descarga y registro de eventos con fecha, responsable
+      y dirección IP.
+    </p>
+  </section>
+</div>
+{% endblock %}

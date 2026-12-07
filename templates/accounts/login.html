@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Entrar — UAO Neumonía{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth__card">
+    <h1>Entrar</h1>
+    <p class="u-muted">Accede con tu usuario o correo electrónico registrado.</p>
+
+    {% include "partials/form_errors.html" %}
+
+    <form class="form" method="post" action="{% url 'accounts:login' %}" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% include "partials/field.html" with field=field %}
+      {% endfor %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <div class="form__actions">
+        <button class="btn btn--primary btn--block" type="submit">Entrar</button>
+      </div>
+    </form>
+
+    <p class="auth__meta">
+      ¿No tienes cuenta? El acceso al portal lo crea el personal de salud que
+      registró tu estudio. Escríbenos a
+      <a href="mailto:{{ support_email }}">{{ support_email }}</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}

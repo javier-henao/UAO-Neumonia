@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: uao_neumonia
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d uao_neumonia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    environment:
+      DJANGO_DEBUG: "False"
+      DJANGO_SECRET_KEY: "docker-local-key-change-before-deploying"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DATABASE_URL: "postgres://postgres:postgres@db:5432/uao_neumonia"
+      ML_DEMO_MODE: "True"
+      DJANGO_EMAIL_BACKEND: "django.core.mail.backends.console.EmailBackend"
+      DJANGO_SECURE_COOKIES: "False"
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+    ports:
+      - "8765:8000"
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  media_data:

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Mis datos — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Mis datos</h1>
+    <p>Información registrada por el personal de salud.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="{% url 'patients:portal_history' %}">Mi historial</a>
+  </div>
+</header>
+
+<div class="split">
+  <section class="panel" aria-labelledby="identity-title">
+    <div class="panel__head"><h2 id="identity-title">Identificación</h2></div>
+    <dl class="meta-list">
+      <div><dt>Nombre</dt><dd>{{ patient.full_name }}</dd></div>
+      <div><dt>Cédula</dt><dd class="u-mono">{{ patient.cedula }}</dd></div>
+      <div><dt>Fecha de nacimiento</dt><dd>{{ patient.birth_date|date:"d/m/Y"|default:"Sin registrar" }}</dd></div>
+      <div><dt>Edad</dt><dd>{{ patient.age_display }}</dd></div>
+      <div><dt>Sexo</dt><dd>{{ patient.get_sex_display|default:"No registrado" }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel" aria-labelledby="contact-title">
+    <div class="panel__head"><h2 id="contact-title">Contacto y permisos</h2></div>
+    <dl class="meta-list">
+      <div><dt>Correo</dt><dd>{{ patient.email|default:"Sin registrar" }}</dd></div>
+      <div><dt>Teléfono</dt><dd>{{ patient.phone|default:"Sin registrar" }}</dd></div>
+      <div><dt>Datos clínicos</dt><dd>{% if patient.consent_data %}Autorizado{% else %}Pendiente{% endif %}</dd></div>
+      <div><dt>Correo</dt><dd>{% if patient.consent_email %}Autorizado{% else %}No autorizado{% endif %}</dd></div>
+    </dl>
+    <p class="u-small u-mt-4 u-mb-0">
+      Para corregir estos datos o revocar un permiso, escribe a
+      <a href="mailto:{{ support_email }}">{{ support_email }}</a>.
+      <a href="{% url 'core:privacy' %}">Consulta la política de datos.</a>
+    </p>
+  </section>
+</div>
+{% endblock %}

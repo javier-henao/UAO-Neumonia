@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Mi cuenta — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Mi cuenta</h1>
+    <p>{{ user.display_name }}. {{ user.get_role_display }}.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="{% url 'accounts:password_change' %}">Cambiar contraseña</a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="rail__block">
+      <p class="rail__label">Sesión</p>
+      <p class="u-small u-mb-0">{{ user.email }}</p>
+      {% if user.cedula %}<p class="u-small u-mb-0">Cédula {{ user.cedula }}</p>{% endif %}
+    </div>
+    {% if user.is_doctor %}
+      <div class="rail__block">
+        <p class="rail__label">Accesos</p>
+        <nav class="rail__nav" aria-label="Accesos del profesional">
+          <a href="{% url 'core:dashboard' %}">Panel</a>
+          <a href="{% url 'patients:list' %}">Pacientes</a>
+          <a href="{% url 'reports:list' %}">Informes</a>
+        </nav>
+      </div>
+    {% else %}
+      <div class="rail__block">
+        <p class="rail__label">Accesos</p>
+        <nav class="rail__nav" aria-label="Accesos del paciente">
+          <a href="{% url 'patients:portal_history' %}">Mi historial</a>
+          <a href="{% url 'patients:portal_profile' %}">Mis datos</a>
+        </nav>
+      </div>
+    {% endif %}
+  </aside>
+
+  <section class="panel" aria-labelledby="account-title">
+    <div class="panel__head"><h2 id="account-title">Datos de la cuenta</h2></div>
+    <form class="form" method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_errors.html" %}
+      {% for field in form %}
+        {% include "partials/field.html" with field=field %}
+      {% endfor %}
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit">Guardar cambios</button>
+        <a class="linklike" href="{% url 'core:dashboard' %}">Volver al panel</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

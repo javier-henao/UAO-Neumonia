@@ -1,0 +1,27 @@
+- name: bug
+  color: "d73a4a"
+  description: Algo no funciona como se espera
+- name: enhancement
+  color: "a2eeef"
+  description: Nueva funcionalidad o mejora
+- name: documentation
+  color: "0075ca"
+  description: Documentación y guías
+- name: tests
+  color: "0e8a16"
+  description: Pruebas y cobertura
+- name: accessibility
+  color: "5319e7"
+  description: Accesibilidad y lenguaje claro
+- name: security
+  color: "b60205"
+  description: Privacidad, permisos o datos sensibles
+- name: ml
+  color: "fbca04"
+  description: Pipeline de imágenes o modelo
+- name: deploy
+  color: "1d76db"
+  description: Docker, Railway y CI/CD
+- name: needs-ethics-review
+  color: "e99695"
+  description: Requiere revisión ética o de datos clínicos

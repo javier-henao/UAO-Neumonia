@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Informes — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Informes</h1>
+    <p>{{ total }} informe{{ total|pluralize }} generado{{ total|pluralize }}.</p>
+  </div>
+</header>
+
+<form class="form u-mb-4" method="get" role="search">
+  <div class="field">
+    <label for="q">Buscar por cédula o nombre del paciente</label>
+    <div class="actions">
+      <input type="search" id="q" name="q" value="{{ query }}" autocomplete="off" style="flex:1 1 18rem;">
+      <button class="btn btn--ghost" type="submit">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        Buscar
+      </button>
+      {% if query %}<a class="linklike" href="{% url 'reports:list' %}">Limpiar</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+{% if reports %}
+  <div class="panel">
+    <div class="table-wrap">
+      <table class="table table--stack">
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th>Cédula</th>
+            <th>Estudio</th>
+            <th class="num">Versión</th>
+            <th>Generado</th>
+            <th>Correo</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for report in reports %}
+            <tr>
+              <td data-label="Paciente">{{ report.study.patient.full_name }}</td>
+              <td data-label="Cédula" class="u-mono">{{ report.study.patient.cedula }}</td>
+              <td data-label="Estudio">{{ report.study.study_date|date:"d/m/Y" }}</td>
+              <td data-label="Versión" class="num">v{{ report.version }}</td>
+              <td data-label="Generado">{{ report.created_at|date:"d/m/Y H:i" }}</td>
+              <td data-label="Correo">
+                {% if report.emailed_at %}
+                  <span class="badge badge--ok">Enviado</span>
+                {% else %}
+                  <span class="badge">Sin enviar</span>
+                {% endif %}
+              </td>
+              <td data-label="Acciones">
+                <div class="actions">
+                  <a class="linklike" href="{% url 'reports:download' report.study_id report.version %}">Descargar</a>
+                  <a class="linklike" href="{% url 'reports:email' report.study_id report.version %}">Enviar</a>
+                  <a class="linklike" href="{% url 'studies:detail' report.study_id %}">Estudio</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="actions u-mt-4">
+        {% if page_obj.has_previous %}
+          <a class="btn btn--ghost btn--small" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Anterior</a>
+        {% endif %}
+        <span class="u-small u-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="btn btn--ghost btn--small" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Siguiente</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p>{% if query %}No hay informes para “{{ query }}”.{% else %}Aún no se ha generado ningún informe.{% endif %}</p>
+    <a class="btn btn--primary" href="{% url 'patients:list' %}">Ir a pacientes</a>
+  </div>
+{% endif %}
+{% endblock %}

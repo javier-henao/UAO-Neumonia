@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Nuevo estudio — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Nuevo estudio</h1>
+    <p>Carga una radiografía de tórax y revisa el resultado antes de publicarlo.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="{% url 'patients:list' %}">Elegir otro paciente</a>
+  </div>
+</header>
+
+{% if not patient %}
+  <section class="panel">
+    <h2>Paso 1: identifica al paciente</h2>
+    <p>Busca por cédula exacta. Si no existe, regístralo primero.</p>
+    <form class="form form--narrow" method="get" role="search">
+      <div class="field">
+        <label for="cedula">Cédula del paciente</label>
+        <input type="text" id="cedula" name="cedula" inputmode="numeric" pattern="\d{5,15}" required autocomplete="off">
+        <p class="help">Entre 5 y 15 dígitos, sin puntos ni espacios.</p>
+      </div>
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit">Continuar</button>
+        <a class="linklike" href="{% url 'patients:create' %}">Registrar un paciente nuevo</a>
+      </div>
+    </form>
+    {% if cedula %}
+      <p class="alert u-mt-4 u-mb-0" role="alert">
+        No encontramos un paciente con la cédula {{ cedula }}.
+      </p>
+    {% endif %}
+  </section>
+{% else %}
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail__block">
+        <p class="rail__label">Paciente</p>
+        <p class="u-mb-0"><strong>{{ patient.full_name }}</strong></p>
+        <p class="u-small u-mono u-mb-0">{{ patient.cedula }}</p>
+        <p class="u-small u-muted">{{ patient.age_display }}</p>
+        <a class="linklike u-small" href="{% url 'patients:detail' patient.cedula %}">Ver expediente</a>
+      </div>
+    </aside>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="upload-title">
+        <div class="panel__head"><h2 id="upload-title">Paso 2: carga la radiografía</h2></div>
+        <form class="form" method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="cedula" value="{{ patient.cedula }}">
+          {% include "partials/form_errors.html" %}
+          {% include "partials/field.html" with field=form.image %}
+          {% include "partials/field.html" with field=form.study_date %}
+          <div class="form__actions">
+            <button class="btn btn--primary" type="submit">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+              Procesar estudio
+            </button>
+            <a class="linklike" href="{% url 'patients:detail' patient.cedula %}">Cancelar</a>
+          </div>
+        </form>
+      </section>
+
+      <section class="alert alert--info" aria-labelledby="upload-note">
+        <strong id="upload-note">Qué ocurre al procesar</strong>
+        <p class="u-mb-0">
+          El archivo se guarda con un nombre no adivinable, se calcula su huella
+          SHA-256 y se ejecuta el pipeline de preprocesamiento e inferencia. Nada
+          se publica hasta que un profesional revise y firme el informe.
+        </p>
+      </section>
+
+      {% if demo_mode %}
+        <section class="alert" aria-labelledby="demo-note">
+          <strong id="demo-note">Modo demostración</strong>
+          <p class="u-mb-0">
+            Sin pesos entrenados, el resultado usa una heurística docente. El
+            estudio y el informe lo indican explícitamente.
+          </p>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

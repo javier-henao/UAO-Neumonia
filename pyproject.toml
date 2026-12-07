@@ -1,0 +1,95 @@
+[project]
+name = "uao-neumonia"
+version = "0.2.0"
+description = "Plataforma clínica educativa para el apoyo al diagnóstico de neumonía con Grad-CAM, Django y trazabilidad auditable."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+keywords = ["django", "radiologia", "neumonia", "grad-cam", "educacion"]
+authors = [
+    { name = "Javier Henao", email = "javier.henao@outlook.com" },
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "django>=5.2,<6.0",
+    "django-environ>=0.11",
+    "gunicorn>=23.0",
+    "numpy>=2.0",
+    "opencv-python-headless>=4.10",
+    "pillow>=11.0",
+    "psycopg[binary]>=3.2",
+    "pydicom>=3.0",
+    "reportlab>=4.2",
+    "whitenoise>=6.7",
+]
+
+[project.urls]
+Homepage = "https://github.com/<usuario>/uao-neumonia"
+Repository = "https://github.com/<usuario>/uao-neumonia"
+Issues = "https://github.com/<usuario>/uao-neumonia/issues"
+
+[project.optional-dependencies]
+ml = ["tensorflow>=2.18"]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=3.7",
+    "pypdf>=5.0",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "pytest-django>=4.9",
+    "ruff>=0.6",
+    "ty>=0.0.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests", "."]
+extend-exclude = [
+    "src/config/settings.py",
+    "src/config/settings_test.py",
+    "docs/legacy",
+    "migrations",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "C4"]
+ignore = ["E501", "RUF012"]
+
+[tool.ruff.format]
+quote-style = "double"
+exclude = ["migrations"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]
+DJANGO_SETTINGS_MODULE = "src.config.settings_test"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/migrations/*", "*/tests/*", "src/config/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ty.rules]
+# Django expone atributos dinámicos (objects, related managers, Field -> valor)
+# que ty no puede inferir sin django-stubs. Se documenta como limitación.
+missing-attribute = "ignore"
+missing-union-attribute = "ignore"
+import-not-found = "ignore"
+invalid-assignment = "ignore"
+invalid-argument-type = "ignore"
+unsupported-operator = "ignore"
+incompatible-attribute-override = "ignore"
