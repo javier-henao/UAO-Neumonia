@@ -11,6 +11,17 @@
   </div>
 </header>
 
+{% if simulated %}
+  <section class="alert u-mb-4" aria-labelledby="simulated-title">
+    <strong id="simulated-title">Modo desarrollo: el correo no se envía</strong>
+    <p class="u-mb-0">
+      El backend actual imprime el mensaje en la consola del servidor. Configura SMTP en
+      <span class="u-mono">.env</span> para entregarlo a Internet. Este aviso no bloquea la
+      prueba del flujo.
+    </p>
+  </section>
+{% endif %}
+
 <div class="split">
   <section class="panel" aria-labelledby="send-title">
     <div class="panel__head"><h2 id="send-title">Destinatario</h2></div>

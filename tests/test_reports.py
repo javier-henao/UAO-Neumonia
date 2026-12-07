@@ -190,6 +190,18 @@ class TestReportServices:
         clinical_report.refresh_from_db()
         assert clinical_report.emailed_at is not None
 
+    def test_console_backend_marks_simulated(self, clinical_report, doctor, settings):
+        settings.EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+        delivery = services.send_report_email(clinical_report, user=doctor)
+
+        assert delivery.status == EmailDelivery.Status.SIMULATED
+        clinical_report.refresh_from_db()
+        assert clinical_report.emailed_at is None
+        event = clinical_report.study.events.filter(kind=StudyEvent.Kind.EMAILED).first()
+        assert event is not None
+        assert event.detail["status"] == "simulated"
+
 
 class TestEmailForm:
     def test_form_prefills_recipient(self, clinical_report):
@@ -289,6 +301,28 @@ class TestReportViews:
         )
         assert response.status_code == 200
         assert "laura@example.com" in response.content.decode()
+
+    def test_email_page_warns_when_console(self, doctor_client, clinical_report, settings):
+        settings.EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+        response = doctor_client.get(
+            reverse("reports:email", args=[clinical_report.study_id, clinical_report.version])
+        )
+        assert response.status_code == 200
+        assert "el correo no se envía" in response.content.decode()
+
+    def test_email_post_console_shows_simulated_warning(
+        self, doctor_client, clinical_report, settings
+    ):
+        settings.EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+        response = doctor_client.post(
+            reverse("reports:email", args=[clinical_report.study_id, clinical_report.version]),
+            {"confirm": "on"},
+            follow=True,
+        )
+        assert response.status_code == 200
+        assert "Correo simulado" in response.content.decode()
+        delivery = clinical_report.deliveries.get()
+        assert delivery.status == "simulated"
 
     def test_email_post_sends_and_redirects(self, doctor_client, clinical_report):
         response = doctor_client.post(

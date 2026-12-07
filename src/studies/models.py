@@ -148,7 +148,7 @@ class StudyEvent(models.Model):
         GENERATED = "generated", "Informe generado"
         DOWNLOADED = "downloaded", "PDF descargado"
         REPRINTED = "reprinted", "PDF reimpreso"
-        EMAILED = "emailed", "PDF enviado por correo"
+        EMAILED = "emailed", "Correo del informe"
         ACCESS_DENIED = "access_denied", "Acceso denegado"
 
     study = models.ForeignKey(

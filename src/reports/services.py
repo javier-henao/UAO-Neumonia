@@ -60,6 +60,11 @@ def can_email(report: ClinicalReport) -> tuple[bool, str]:
     return True, ""
 
 
+def email_backend_is_console() -> bool:
+    """True cuando Django imprime el correo en consola en lugar de enviarlo."""
+    return settings.EMAIL_BACKEND.endswith("console.EmailBackend")
+
+
 def send_report_email(report: ClinicalReport, *, user, request=None) -> EmailDelivery:
     allowed, reason = can_email(report)
     if not allowed:
@@ -100,6 +105,24 @@ def send_report_email(report: ClinicalReport, *, user, request=None) -> EmailDel
             detail={"status": "failed", "recipient": patient.email, "error": str(exc)[:400]},
         )
         raise ReportError("No fue posible enviar el correo. Revisa la configuración SMTP.") from exc
+
+    if email_backend_is_console():
+        delivery.status = EmailDelivery.Status.SIMULATED
+        delivery.sent_at = timezone.now()
+        delivery.save(update_fields=["status", "sent_at"])
+        record_event(
+            report.study,
+            StudyEvent.Kind.EMAILED,
+            actor=user,
+            request=request,
+            detail={
+                "status": "simulated",
+                "recipient": patient.email,
+                "report_version": report.version,
+            },
+        )
+        return delivery
+
     delivery.mark_sent()
     report.emailed_at = timezone.now()
     report.save(update_fields=["emailed_at"])

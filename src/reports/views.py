@@ -11,7 +11,12 @@ from django.views.decorators.http import require_http_methods
 from src.core.mixins import doctor_required
 from src.reports.forms import EmailReportForm
 from src.reports.models import ClinicalReport
-from src.reports.services import ReportError, generate_report, send_report_email
+from src.reports.services import (
+    ReportError,
+    email_backend_is_console,
+    generate_report,
+    send_report_email,
+)
 from src.studies.models import Study, StudyEvent
 from src.studies.services import record_event
 
@@ -99,14 +104,26 @@ def report_email(request, pk, version: int):
     )
     if request.method == "POST" and form.is_valid():
         try:
-            send_report_email(report, user=request.user, request=request)
+            delivery = send_report_email(report, user=request.user, request=request)
         except ReportError as exc:
             messages.error(request, str(exc))
         else:
-            messages.success(request, f"Informe enviado a {report.study.patient.email}.")
+            if delivery.status == "simulated":
+                messages.warning(
+                    request,
+                    "Correo simulado: el backend de desarrollo lo imprime en la consola "
+                    "y no lo envía a Internet. Configura SMTP para una entrega real.",
+                )
+            else:
+                messages.success(request, f"Informe enviado a {report.study.patient.email}.")
             return redirect("studies:detail", pk=report.study_id)
     return render(
         request,
         "reports/email.html",
-        {"report": report, "form": form, "study": report.study},
+        {
+            "report": report,
+            "form": form,
+            "study": report.study,
+            "simulated": email_backend_is_console(),
+        },
     )

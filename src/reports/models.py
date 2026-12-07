@@ -63,6 +63,7 @@ class EmailDelivery(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pendiente"
         SENT = "sent", "Enviado"
+        SIMULATED = "simulated", "Simulado (consola)"
         FAILED = "failed", "Fallido"
 
     report = models.ForeignKey(

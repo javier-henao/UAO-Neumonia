@@ -7,7 +7,7 @@ portal del paciente, informes PDF versionados y trazabilidad auditable.
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-280%20pytest-0B4F4A)
+![Pruebas](https://img.shields.io/badge/pruebas-283%20pytest-0B4F4A)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2E7D32)
 
 > **Aviso educativo.** Este proyecto no es un dispositivo médico, no emite diagnósticos y no
@@ -237,13 +237,46 @@ cubierto por pruebas.
 - Cada intento de envío queda en `EmailDelivery` con estado, error y fecha.
 - La bitácora permite reconstruir qué ocurrió con cada estudio y quién lo hizo.
 
+### Configurar correo real
+
+El repositorio usa **consola** por defecto: el mensaje se imprime en el log y **no sale a
+Internet**. La interfaz ahora marca ese intento como “simulado” y muestra un aviso; no afirma
+que el correo llegó.
+
+Para una entrega real, configura SMTP en `.env`:
+
+```bash
+DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp-mail.outlook.com      # Outlook personal
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=javier.henao@outlook.com
+EMAIL_HOST_PASSWORD=app-password-de-outlook
+DEFAULT_FROM_EMAIL=UAO Neumonía <javier.henao@outlook.com>
+```
+
+- **Outlook:** usa una contraseña de aplicación, no la contraseña normal. La cuenta debe tener
+  la autenticación SMTP habilitada.
+- **Gmail:** `smtp.gmail.com`, puerto 587, TLS y contraseña de aplicación.
+- **Servicios transaccionales:** Resend, Brevo o SendGrid entregan credenciales SMTP propias.
+- Nunca subas `.env` ni la contraseña al repositorio.
+
+Prueba sin pasar por la interfaz:
+
+```bash
+make email-test TO=javier.henao@outlook.com
+```
+
+Si el comando dice “aceptado por el servidor”, revisa también la carpeta de **spam**. Si falla,
+el mensaje de error indica autenticación, TLS o conexión.
+
 ## Pruebas y calidad
 
 ```bash
 make check
 ```
 
-- **280 pruebas** con pytest y patrón AAA.
+- **283 pruebas** con pytest y patrón AAA.
 - Cobertura de modelos, formularios, servicios, pipeline de imágenes, PDF, correo,
   permisos, accesos, comandos y flujo clínico completo.
 - Ruff para lint y formato; `ty` para tipos (con las reglas de Django documentadas en
@@ -331,7 +364,7 @@ UAO-Neumonia/
 │   └── ml/                  # pipeline de imágenes
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS, fuentes Atkinson
-├── tests/                   # 280 pruebas
+├── tests/                   # 283 pruebas
 ├── docs/                    # arquitectura, modelo, capturas, legado
 ├── scripts/start.sh
 ├── .github/                 # CI, PR, issues, Dependabot
