@@ -89,10 +89,6 @@
           <a href="{% url 'core:dashboard' %}">Panel</a>
           <a href="{% url 'patients:list' %}">Pacientes</a>
           <a href="{% url 'reports:list' %}">Informes</a>
-          <a class="btn btn--small btn--primary" href="{% url 'studies:create' %}">
-            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
-            Nuevo estudio
-          </a>
         {% elif user.is_authenticated and user.is_patient %}
           <a href="{% url 'patients:portal_history' %}">Mi historial</a>
           <a href="{% url 'patients:portal_profile' %}">Mis datos</a>
