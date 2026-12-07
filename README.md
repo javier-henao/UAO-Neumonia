@@ -7,7 +7,7 @@ portal del paciente, informes PDF versionados y trazabilidad auditable.
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-286%20pytest-0B4F4A)
+![Pruebas](<https://img.shields.io/badge/pruebas-286%20pytest-0B4F4A>)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2E7D32)
 
 > **Aviso educativo.** Este proyecto no es un dispositivo médico, no emite diagnósticos y no
@@ -47,12 +47,12 @@ distinguir usuarios. Esta versión conserva el flujo clínico del curso y lo lle
   archivo;
 - el PDF se titula con la cédula y se puede reimprimir sin borrar versiones anteriores.
 
-| Panel profesional | Estudio con Grad-CAM |
-|---|---|
+| Panel profesional                             | Estudio con Grad-CAM                  |
+| --------------------------------------------- | ------------------------------------- |
 | ![Panel](docs/capturas/panel-profesional.png) | ![Estudio](docs/capturas/estudio.png) |
 
-| Portal del paciente | Modo oscuro |
-|---|---|
+| Portal del paciente                          | Modo oscuro                                         |
+| -------------------------------------------- | --------------------------------------------------- |
 | ![Portal](docs/capturas/portal-paciente.png) | ![Portada oscura](docs/capturas/portada-oscuro.png) |
 
 ## Funcionalidades por rol
@@ -82,16 +82,16 @@ distinguir usuarios. Esta versión conserva el flujo clínico del curso y lo lle
 
 ## Stack
 
-| Capa | Tecnología |
-|---|---|
-| Lenguaje | Python 3.13, `uv` y `uv.lock` |
-| Web | Django 5.2 LTS, plantillas server-side, WhiteNoise, Gunicorn |
-| Base de datos | PostgreSQL 17 (`psycopg`) |
-| Imágenes | NumPy, OpenCV headless, pydicom, Pillow |
-| PDF | ReportLab |
-| Inferencia | TensorFlow 2.22 / Keras 3.16 como extra (`make install-ml`) para el modelo real |
-| Calidad | Ruff, `ty`, pytest, pytest-django, pre-commit, GitHub Actions |
-| Despliegue | Docker, Docker Compose y Railway |
+| Capa          | Tecnología                                                                       |
+| ------------- | --------------------------------------------------------------------------------- |
+| Lenguaje      | Python 3.13, `uv` y `uv.lock`                                                 |
+| Web           | Django 5.2 LTS, plantillas server-side, WhiteNoise, Gunicorn                      |
+| Base de datos | PostgreSQL 17 (`psycopg`)                                                       |
+| Imágenes     | NumPy, OpenCV headless, pydicom, Pillow                                           |
+| PDF           | ReportLab                                                                         |
+| Inferencia    | TensorFlow 2.22 / Keras 3.16 como extra (`make install-ml`) para el modelo real |
+| Calidad       | Ruff, `ty`, pytest, pytest-django, pre-commit, GitHub Actions                   |
+| Despliegue    | Docker, Docker Compose y Railway                                                  |
 
 ## Inicio rápido
 
@@ -128,10 +128,10 @@ minutos. `make install` es el único paso que descarga dependencias.
 
 `make seed` crea datos sintéticos, no una radiografía real:
 
-| Rol | Usuario | Contraseña |
-|---|---|---|
+| Rol         | Usuario               | Contraseña      |
+| ----------- | --------------------- | ---------------- |
 | Profesional | `medico@uao.edu.co` | `DemoUAO2026*` |
-| Paciente | `10000001` | `DemoUAO2026*` |
+| Paciente    | `10000001`          | `DemoUAO2026*` |
 
 Cambia estas claves antes de cualquier despliegue público.
 
@@ -215,14 +215,14 @@ User 1 ─── 0..1 Patient 1 ─── * Study 1 ─── * ClinicalReport 1
 
 Los seis módulos exigidos por el curso viven en `src/ml/`:
 
-| Módulo | Responsabilidad |
-|---|---|
-| `read_img.py` | Leer DICOM, JPEG o PNG y normalizar a RGB uint8. |
+| Módulo               | Responsabilidad                                                    |
+| --------------------- | ------------------------------------------------------------------ |
+| `read_img.py`       | Leer DICOM, JPEG o PNG y normalizar a RGB uint8.                   |
 | `preprocess_img.py` | Redimensionar a 512 × 512, gris, CLAHE y normalizar a `[0, 1]`. |
-| `load_model.py` | Cargar el `.h5` una sola vez, con caché y versión por hash. |
-| `grad_cam.py` | Calcular Grad-CAM y superponer el mapa de calor. |
-| `integrator.py` | Orquestar preprocesar → predecir → explicar. |
-| `ui.py` | Adaptador web: formularios, permisos y presentación. |
+| `load_model.py`     | Cargar el `.h5` una sola vez, con caché y versión por hash.    |
+| `grad_cam.py`       | Calcular Grad-CAM y superponer el mapa de calor.                   |
+| `integrator.py`     | Orquestar preprocesar → predecir → explicar.                     |
+| `ui.py`             | Adaptador web: formularios, permisos y presentación.              |
 
 El contrato de salida del preprocesamiento es `(1, 512, 512, 1)` `float32` en `[0, 1]` y está
 cubierto por pruebas.
@@ -307,7 +307,6 @@ por Git.
    make model-status
    uv run python manage.py model_status --predict /ruta/radiografia.dcm
    ```
-
 5. Procesa un estudio desde la interfaz. El resultado debe indicar **Modelo entrenado** y
    **Grad-CAM**, no “demostración”.
 
