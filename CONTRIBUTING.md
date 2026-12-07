@@ -93,6 +93,13 @@ La regla del repositorio es **squash and merge + eliminar la rama del PR**:
 No reutilices ramas ya fusionadas. Si necesitas volver a trabajar, crea una rama nueva desde
 `main`.
 
+### Manual del equipo
+
+[`MANUAL_EQUIPO.md`](MANUAL_EQUIPO.md) es el documento vivo para Daniela, Jorge y Javier.
+Cualquier PR que cambie `src/`, `templates/`, `static/`, `Dockerfile`, `railway.json`,
+`Makefile`, `pyproject.toml` o `.github/workflows/` debe actualizarlo y agregar una fila en su
+registro de cambios. El workflow `Manual del equipo` lo verifica y bloquea el PR si falta.
+
 > 💡 **Regla de oro:** nunca hagas `push` a `main` "para ver si funciona". Verifica
 > localmente con `make check` antes de integrar.
 

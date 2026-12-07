@@ -7,7 +7,7 @@ portal del paciente, informes PDF versionados y trazabilidad auditable.
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Pruebas](<https://img.shields.io/badge/pruebas-286%20pytest-0B4F4A>)
+![Pruebas](<https://img.shields.io/badge/pruebas-289%20pytest-0B4F4A>)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2E7D32)
 
 > **Aviso educativo.** Este proyecto no es un dispositivo médico, no emite diagnósticos y no
@@ -33,7 +33,12 @@ portal del paciente, informes PDF versionados y trazabilidad auditable.
 13. [CRISP-DM y ASUM-DM](#crisp-dm-y-asum-dm)
 14. [Privacidad y límites](#privacidad-y-límites)
 15. [Contribución](#contribución)
-16. [Licencia y créditos](#licencia-y-créditos)
+16. [Manual del equipo](#manual-del-equipo)
+17. [Licencia y créditos](#licencia-y-créditos)
+
+> **Antes de tocar código, lee [MANUAL_EQUIPO.md](MANUAL_EQUIPO.md).** Es el documento vivo
+> para Daniela, Jorge y Javier: comandos, arquitectura, modelo, PRs, Railway y reglas de
+> actualización.
 
 ## Qué resuelve
 
@@ -276,7 +281,7 @@ el mensaje de error indica autenticación, TLS o conexión.
 make check
 ```
 
-- **286 pruebas** con pytest y patrón AAA.
+- **289 pruebas** con pytest y patrón AAA.
 - Cobertura de modelos, formularios, servicios, pipeline de imágenes, PDF, correo,
   permisos, accesos, comandos y flujo clínico completo.
 - Ruff para lint y formato; `ty` para tipos (con las reglas de Django documentadas en
@@ -385,8 +390,9 @@ UAO-Neumonia/
 │   └── ml/                  # pipeline de imágenes
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS, fuentes Atkinson
-├── tests/                   # 286 pruebas
+├── tests/                   # 289 pruebas
 ├── docs/                    # arquitectura, modelo, capturas, legado
+├── MANUAL_EQUIPO.md         # manual vivo para Daniela, Jorge y Javier
 ├── scripts/start.sh
 ├── .github/                 # CI, PR, issues, Dependabot
 ├── Dockerfile
@@ -422,6 +428,14 @@ las decisiones técnicas.
 Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) y [`CONSTITUTION.md`](CONSTITUTION.md). Usa
 Conventional Commits, abre un Pull Request con la plantilla y asegúrate de que `make check`
 pase. No incluyas datos clínicos reales, pesos ni secretos en el repositorio.
+
+## Manual del equipo
+
+El proyecto tiene un manual vivo para los integrantes en
+**[MANUAL_EQUIPO.md](MANUAL_EQUIPO.md)**. Explica la puesta en marcha, los comandos, la
+arquitectura, el modelo, el flujo de PRs, el despliegue en Railway y los problemas frecuentes.
+Cualquier PR que cambie código o infraestructura debe actualizarlo; la CI lo verifica con el
+workflow `Manual del equipo`.
 
 ## Licencia y créditos
 

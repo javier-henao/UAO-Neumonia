@@ -102,8 +102,9 @@ UAO-Neumonia/
 │   └── ml/                  # seis módulos del curso
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS y fuentes Atkinson Hyperlegible
-├── tests/                   # 286 pruebas
+├── tests/                   # 289 pruebas
 ├── docs/                    # arquitectura, modelo y material legado
+├── MANUAL_EQUIPO.md         # manual vivo para Daniela, Jorge y Javier
 ├── scripts/start.sh         # migraciones + collectstatic + Gunicorn
 ├── .github/                 # CI, PR, issues, Dependabot, labels
 ├── Makefile
@@ -146,7 +147,16 @@ UAO-Neumonia/
 - `make check` ejecuta lint, formato, tipos y pruebas.
 - Ningún commit se salta los hooks (`--no-verify` prohibido salvo causa documentada).
 - La CI debe estar en verde antes de fusionar un Pull Request.
+- El workflow `Manual del equipo` exige actualizar `MANUAL_EQUIPO.md` en PRs que toquen
+  `src/`, `templates/`, `static/`, `Dockerfile`, `railway.json`, `Makefile`,
+  `pyproject.toml` o `.github/workflows/`.
 - Toda dependencia entra con `uv add` o `uv add --dev`.
+
+### Documento vivo del equipo
+
+[`MANUAL_EQUIPO.md`](MANUAL_EQUIPO.md) explica el proyecto a Daniela, Jorge y Javier:
+puesta en marcha, comandos, arquitectura, modelo, PRs, Railway y problemas frecuentes. Se
+actualiza en el mismo PR del cambio y se registra en su tabla de cambios.
 
 ### Limitación conocida de `ty`
 
@@ -159,7 +169,7 @@ El resto del análisis de tipos sí se ejecuta. La decisión se revisa si el pro
 
 ## 7. Repositorio y Git
 
-- **Remoto:** `git@github.com:<usuario>/uao-neumonia.git` (pendiente).
+- **Remoto:** `https://github.com/javier-henao/UAO-Neumonia` (privado).
 - **Rama principal:** `main`, protegida por Pull Request.
 - **Estrategia:** `feat/...`, `fix/...`, `docs/...`, `refactor/...`, `test/...`, `chore/...`.
 - **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`,
@@ -191,6 +201,8 @@ git push
 | 2026-12-06 | Correo con consentimiento y registro de intentos | Privacidad y trazabilidad |
 | 2026-12-06 | Ignorar reglas de `ty` para descriptores de Django | Evita falsos positivos sin `django-stubs` |
 | 2026-12-06 | Activar `conv_MLP_84.h5` y corregir Grad-CAM para Keras 3 | El artefacto del curso estaba disponible; se verificó con DICOM y JPEG y se ajustó la lectura de `model.outputs` |
+| 2026-12-07 | Railway conectado a GitHub `main` | El despliegue debe salir del código versionado, no de una carga local |
+| 2026-12-07 | Crear `MANUAL_EQUIPO.md` y verificarlo en CI | Documento vivo para Daniela, Jorge y Javier; el workflow exige actualizarlo en PRs de código |
 
 ## 10. Roadmap y tareas pendientes
 
@@ -198,11 +210,12 @@ git push
 - [x] Pipeline de imágenes y Grad-CAM.
 - [x] PDF clínico y envío por correo.
 - [x] Bitácora por estudio y versionado de informes.
-- [x] 286 pruebas automatizadas.
+- [x] 289 pruebas automatizadas.
 - [x] Docker, Compose y configuración de Railway.
 - [x] Verificar los pesos autorizados (`conv_MLP_84.h5`) y el orden de clases.
 - [x] Verificar Grad-CAM real con DICOM y JPEG.
-- [ ] Publicar el repositorio, proteger `main` y abrir los Pull Requests acordados.
+- [x] Publicar el repositorio y agregar colaboradores.
+- [ ] Proteger `main` y abrir los Pull Requests de mejora acordados.
 - [ ] Configurar SMTP real y dominio verificado.
 - [ ] Validación con comité de ética antes de usar datos reales.
 - [ ] Pruebas de accesibilidad con personas y lectores de pantalla.
