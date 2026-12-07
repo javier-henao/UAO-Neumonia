@@ -75,6 +75,24 @@ La rama **`main`** es la rama estable: **no se trabaja directamente sobre ella**
 3. Desarrolla en commits pequeños y atómicos.
 4. Abre un Pull Request hacia `main`.
 
+### Fusión y limpieza de ramas
+
+La regla del repositorio es **squash and merge + eliminar la rama del PR**:
+
+- GitHub tiene activado `delete_branch_on_merge`, así que borra la rama automáticamente.
+- El workflow `Eliminar rama fusionada` actúa como respaldo si la fusión se hizo desde la
+  interfaz o si la rama no se borró.
+- Para fusionar desde la terminal usa el target del Makefile:
+
+  ```bash
+  make pr-merge PR=123
+  ```
+
+  Equivale a `gh pr merge 123 --squash --delete-branch`.
+
+No reutilices ramas ya fusionadas. Si necesitas volver a trabajar, crea una rama nueva desde
+`main`.
+
 > 💡 **Regla de oro:** nunca hagas `push` a `main` "para ver si funciona". Verifica
 > localmente con `make check` antes de integrar.
 

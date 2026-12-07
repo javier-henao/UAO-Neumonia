@@ -1,0 +1,37 @@
+name: Eliminar rama fusionada
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  delete-branch:
+    name: Eliminar rama del PR
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Borrar rama head
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const branch = context.payload.pull_request.head.ref;
+            try {
+              await github.rest.git.deleteRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: `heads/${branch}`,
+              });
+              core.info(`Rama eliminada: ${branch}`);
+            } catch (error) {
+              if (error.status === 404 || error.status === 422) {
+                core.info(`La rama ${branch} ya no existe; nada que borrar.`);
+                return;
+              }
+              throw error;
+            }

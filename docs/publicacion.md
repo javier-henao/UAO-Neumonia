@@ -53,6 +53,23 @@ gh api -X PUT repos/javier-henao/UAO-Neumonia/branches/main/protection \
   -F restrictions=null
 ```
 
+## 6. Eliminar la rama al fusionar
+
+El repositorio ya tiene activada la eliminación automática:
+
+```bash
+gh api -X PATCH repos/javier-henao/UAO-Neumonia \
+  -F delete_branch_on_merge=true
+```
+
+Además, `.github/workflows/delete-merged-branch.yml` borra la rama después de un PR
+fusionado como respaldo. Para fusionar desde la terminal:
+
+```bash
+make pr-merge PR=123
+# equivale a: gh pr merge 123 --squash --delete-branch
+```
+
 ## Sobre los 500 Pull Requests
 
 No se crearon 500 PRs. Abrir cientos de PRs vacíos o duplicados no es una práctica sana:
