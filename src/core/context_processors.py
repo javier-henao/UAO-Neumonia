@@ -7,5 +7,5 @@ def product_context(request):
         "institution": "Universidad Autónoma de Occidente",
         "course": "Desarrollo de Proyectos de Inteligencia Artificial",
         "demo_mode": getattr(settings, "ML_DEMO_MODE", True),
-        "support_email": "japolanco@uao.edu.co",
+        "support_email": "contacto@javierhenao.com",
     }

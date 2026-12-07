@@ -102,7 +102,7 @@ UAO-Neumonia/
 │   └── ml/                  # seis módulos del curso
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS y fuentes Atkinson Hyperlegible
-├── tests/                   # 283 pruebas
+├── tests/                   # 284 pruebas
 ├── docs/                    # arquitectura, modelo y material legado
 ├── scripts/start.sh         # migraciones + collectstatic + Gunicorn
 ├── .github/                 # CI, PR, issues, Dependabot, labels
@@ -198,7 +198,7 @@ git push
 - [x] Pipeline de imágenes y Grad-CAM.
 - [x] PDF clínico y envío por correo.
 - [x] Bitácora por estudio y versionado de informes.
-- [x] 283 pruebas automatizadas.
+- [x] 284 pruebas automatizadas.
 - [x] Docker, Compose y configuración de Railway.
 - [x] Verificar los pesos autorizados (`conv_MLP_84.h5`) y el orden de clases.
 - [x] Verificar Grad-CAM real con DICOM y JPEG.

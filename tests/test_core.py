@@ -34,6 +34,12 @@ class TestPublicPages:
         assert response.status_code == 200
         assert "Para pacientes" in response.content.decode()
 
+    def test_patients_info_shows_contact_email(self, client):
+        response = client.get(reverse("core:patients_info"))
+        content = response.content.decode()
+        assert "Cómo obtener acceso" in content
+        assert "contacto@javierhenao.com" in content
+
     def test_privacy(self, client):
         response = client.get(reverse("core:privacy"))
         assert response.status_code == 200
