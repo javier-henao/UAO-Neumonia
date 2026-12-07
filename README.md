@@ -7,7 +7,7 @@ portal del paciente, informes PDF versionados y trazabilidad auditable.
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-284%20pytest-0B4F4A)
+![Pruebas](https://img.shields.io/badge/pruebas-286%20pytest-0B4F4A)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2E7D32)
 
 > **Aviso educativo.** Este proyecto no es un dispositivo médico, no emite diagnósticos y no
@@ -276,7 +276,7 @@ el mensaje de error indica autenticación, TLS o conexión.
 make check
 ```
 
-- **284 pruebas** con pytest y patrón AAA.
+- **286 pruebas** con pytest y patrón AAA.
 - Cobertura de modelos, formularios, servicios, pipeline de imágenes, PDF, correo,
   permisos, accesos, comandos y flujo clínico completo.
 - Ruff para lint y formato; `ty` para tipos (con las reglas de Django documentadas en
@@ -364,7 +364,7 @@ UAO-Neumonia/
 │   └── ml/                  # pipeline de imágenes
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS, fuentes Atkinson
-├── tests/                   # 284 pruebas
+├── tests/                   # 286 pruebas
 ├── docs/                    # arquitectura, modelo, capturas, legado
 ├── scripts/start.sh
 ├── .github/                 # CI, PR, issues, Dependabot

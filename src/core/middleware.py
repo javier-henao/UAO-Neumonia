@@ -22,6 +22,8 @@ class RequestAuditMiddleware:
         response.headers.setdefault(
             "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
         )
+        if response.get("Content-Type", "").startswith("text/html"):
+            response.headers.setdefault("Cache-Control", "no-store")
         duration_ms = int((time.monotonic() - started) * 1000)
         logger.info(
             "%s %s -> %s en %sms",

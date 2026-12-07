@@ -240,6 +240,12 @@ class TestPatientViews:
         assert response.status_code == 200
         assert patient.cedula in response.content.decode()
 
+    def test_portal_profile_shows_support_email(self, patient_client):
+        response = patient_client.get(reverse("patients:portal_profile"))
+        content = response.content.decode()
+        assert "contacto@javierhenao.com" in content
+        assert "japolanco" not in content
+
     def test_portal_profile_requires_login(self, client):
         response = client.get(reverse("patients:portal_profile"))
         assert response.status_code == 302

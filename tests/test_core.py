@@ -67,6 +67,10 @@ class TestPublicPages:
         assert response["X-Frame-Options"] == "DENY"
         assert response["Referrer-Policy"] == "same-origin"
 
+    def test_html_is_not_cached(self, client):
+        response = client.get(reverse("core:patients_info"))
+        assert "no-store" in response["Cache-Control"]
+
 
 class TestDashboard:
     def test_requires_login(self, client):
