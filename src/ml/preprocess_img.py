@@ -22,6 +22,26 @@ def _require_cv2():
     return cv2
 
 
+def _validate_array(array) -> np.ndarray:
+    """Valida el contrato antes de tocar OpenCV.
+
+    Evita que NaN, infinitos, arreglos vacíos o tipos no numéricos lleguen al
+    modelo y produzcan errores silenciosos o un tensor que parece válido.
+    """
+    if array is None:
+        raise PreprocessError("La imagen de entrada es obligatoria.")
+    data = np.asarray(array)
+    if data.size == 0:
+        raise PreprocessError("La imagen está vacía o no tiene dimensiones utilizables.")
+    if data.ndim not in (2, 3) or (data.ndim == 3 and data.shape[2] == 0):
+        raise PreprocessError("Se esperaba una imagen 2D o RGB de tres canales.")
+    if not np.issubdtype(data.dtype, np.number):
+        raise PreprocessError("La imagen debe contener valores numéricos.")
+    if not np.isfinite(data).all():
+        raise PreprocessError("La imagen contiene NaN o infinitos; no se puede preprocesar.")
+    return data
+
+
 def to_grayscale(array: np.ndarray) -> np.ndarray:
     data = np.asarray(array)
     if data.ndim == 2:
@@ -40,9 +60,10 @@ def resize(
 ) -> np.ndarray:
     if size <= 0:
         raise PreprocessError("El tamaño de salida debe ser positivo.")
+    data = _validate_array(array)
     cv = _require_cv2()
     method = cv.INTER_LINEAR if interpolation is None else interpolation
-    return cv.resize(array, (size, size), interpolation=method)
+    return cv.resize(data, (size, size), interpolation=method)
 
 
 def resize_for_display(array: np.ndarray, size: int = IMAGE_SIZE) -> np.ndarray:
@@ -63,7 +84,8 @@ def preprocess_image(array: np.ndarray, size: int = IMAGE_SIZE) -> np.ndarray:
     """
     if array is None:
         raise PreprocessError("La imagen de entrada es obligatoria.")
-    resized = resize(np.asarray(array), size=size)
+    data = _validate_array(array)
+    resized = resize(data, size=size)
     gray = to_grayscale(resized)
     enhanced = apply_clahe(gray)
     normalized = enhanced.astype(np.float32) / 255.0

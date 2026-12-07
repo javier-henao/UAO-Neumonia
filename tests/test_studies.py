@@ -150,6 +150,20 @@ class TestStudyServices:
         assert "modelo" in study.notes.lower()
         assert study.events.filter(kind=StudyEvent.Kind.CREATED).exists()
 
+    def test_create_study_handles_preprocess_error(
+        self, patient, doctor, uploaded_image, monkeypatch
+    ):
+        from src.ml.preprocess_img import PreprocessError
+
+        def explode(_array):
+            raise PreprocessError("La imagen contiene NaN o infinitos")
+
+        monkeypatch.setattr("src.studies.services.analyze", explode)
+        study = services.create_study(patient=patient, user=doctor, uploaded_file=uploaded_image)
+        assert study.status == Study.Status.DRAFT
+        assert study.prediction == ""
+        assert "NaN" in study.notes
+
     def test_process_published_study_raises(self, published_study, doctor):
         with pytest.raises(services.StudyAlreadyPublished):
             services.process_study(published_study, doctor)
