@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Panel — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Panel</h1>
+    <p>{{ user.display_name }}, este es el estado de hoy.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="{% url 'patients:create' %}">Registrar paciente</a>
+    <a class="btn btn--primary" href="{% url 'studies:create' %}">
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      Nuevo estudio
+    </a>
+  </div>
+</header>
+
+{% if demo_mode %}
+  <section class="alert alert--info u-mb-4" aria-labelledby="demo-title">
+    <strong id="demo-title">Modo demostración activo</strong>
+    Las probabilidades provienen de una heurística docente, no de un modelo
+    clínico validado. Configura <span class="u-mono">ML_MODEL_PATH</span> y
+    desactiva <span class="u-mono">ML_DEMO_MODE</span> para usar los pesos reales.
+  </section>
+{% endif %}
+
+<div class="stats u-mb-4">
+  <div class="stat">
+    <span class="stat__num">{{ patient_count }}</span>
+    <span class="stat__label">Pacientes registrados</span>
+  </div>
+  <div class="stat">
+    <span class="stat__num">{{ study_count }}</span>
+    <span class="stat__label">Estudios cargados</span>
+  </div>
+  <div class="stat">
+    <span class="stat__num">{{ published_count }}</span>
+    <span class="stat__label">Informes publicados</span>
+  </div>
+  <div class="stat">
+    <span class="stat__num">{{ pending_count }}</span>
+    <span class="stat__label">Pendientes de publicación</span>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <section class="panel" aria-labelledby="recent-title">
+    <div class="panel__head">
+      <h2 id="recent-title">Estudios recientes</h2>
+      <a class="linklike u-small" href="{% url 'patients:list' %}">Ver pacientes</a>
+    </div>
+    {% if recent_studies %}
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead>
+            <tr><th>Paciente</th><th>Fecha</th><th>Resultado</th><th>Estado</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for study in recent_studies %}
+              <tr>
+                <td data-label="Paciente">
+                  <a href="{% url 'studies:detail' study.pk %}">{{ study.patient.full_name }}</a>
+                  <span class="cell-sub u-mono">{{ study.patient.cedula }}</span>
+                </td>
+                <td data-label="Fecha">{{ study.study_date|date:"d/m/Y" }}</td>
+                <td data-label="Resultado">
+                  {% if study.prediction %}
+                    {{ study.get_prediction_display }}
+                    <span class="u-tiny u-muted">{{ study.probability_percent }}</span>
+                  {% else %}
+                    <span class="u-muted">Sin procesar</span>
+                  {% endif %}
+                </td>
+                <td data-label="Estado">
+                  {% if study.status == "published" %}
+                    <span class="badge badge--ok">Publicado</span>
+                  {% elif study.status == "processed" %}
+                    <span class="badge badge--warn">Por publicar</span>
+                  {% else %}
+                    <span class="badge">Creado</span>
+                  {% endif %}
+                </td>
+                <td data-label="Abrir"><a href="{% url 'studies:detail' study.pk %}">Abrir</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">
+        <p class="u-mb-0">Aún no hay estudios. Registra un paciente y carga su primera radiografía.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="panel" aria-labelledby="events-title">
+    <div class="panel__head"><h2 id="events-title">Últimos movimientos</h2></div>
+    {% if recent_events %}
+      <ol class="timeline">
+        {% for event in recent_events %}
+          <li>
+            <span class="timeline__when">{{ event.created_at|date:"d/m/Y H:i" }}</span>
+            <span class="timeline__what">{{ event.get_kind_display }}</span>
+            <span class="timeline__detail">
+              {{ event.study.patient.full_name }}{% if event.actor %}, {{ event.actor_label }}{% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="u-muted u-mb-0">Sin movimientos registrados.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

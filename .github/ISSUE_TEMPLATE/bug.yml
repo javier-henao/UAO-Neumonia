@@ -1,0 +1,32 @@
+name: Bug
+description: Reporta un comportamiento incorrecto
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción
+      description: Qué ocurrió y qué esperabas.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Entrar como...
+        2. Abrir...
+        3. Ver...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      placeholder: macOS 15, Python 3.13, PostgreSQL 17, modo demo
+  - type: textarea
+    id: logs
+    attributes:
+      label: Evidencia
+      description: Capturas o mensajes de error. No incluyas datos personales.

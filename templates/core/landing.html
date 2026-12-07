@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}UAO Neumonía — apoyo educativo al diagnóstico{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Una segunda lectura para cada radiografía.</h1>
+    <p class="hero__lead">
+      Organiza estudios, obtén una probabilidad y revisa el mapa de calor.
+      El criterio clínico sigue siendo humano.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="{% url 'accounts:login' %}">
+        Entrar al panel
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <a class="btn btn--ghost" href="{% url 'core:patients_info' %}">Soy paciente</a>
+    </div>
+    <p class="hero__note">
+      Proyecto educativo de la Universidad Autónoma de Occidente. No es un dispositivo médico.
+    </p>
+  </div>
+
+  <figure class="trace" aria-labelledby="trace-title">
+    <figcaption id="trace-title">Lo que queda registrado en cada estudio</figcaption>
+    <ol>
+      <li>
+        <span class="trace__num" aria-hidden="true">1</span>
+        <span><span class="trace__title">Radiografía cargada</span><span class="trace__desc">DICOM, JPEG o PNG con huella SHA-256.</span></span>
+      </li>
+      <li>
+        <span class="trace__num" aria-hidden="true">2</span>
+        <span><span class="trace__title">Inferencia</span><span class="trace__desc">Clase, probabilidad y versión del modelo.</span></span>
+      </li>
+      <li>
+        <span class="trace__num" aria-hidden="true">3</span>
+        <span><span class="trace__title">Revisión profesional</span><span class="trace__desc">Impresión diagnóstica y recomendaciones.</span></span>
+      </li>
+      <li>
+        <span class="trace__num" aria-hidden="true">4</span>
+        <span><span class="trace__title">Informe PDF</span><span class="trace__desc">Titulado con la cédula, con imágenes y hallazgos.</span></span>
+      </li>
+      <li>
+        <span class="trace__num" aria-hidden="true">5</span>
+        <span><span class="trace__title">Entrega y reimpresión</span><span class="trace__desc">Descarga, nueva versión o correo autorizado.</span></span>
+      </li>
+    </ol>
+  </figure>
+</section>
+
+<hr>
+
+<section aria-labelledby="roles-title">
+  <h2 id="roles-title">Tres formas de usar el mismo expediente</h2>
+  <div class="grid-3 u-mt-4">
+    <article>
+      <h3>Para el profesional</h3>
+      <p class="u-mb-0">
+        Registra al paciente, carga la radiografía, revisa el resultado y publica
+        un informe con su impresión y recomendaciones. Cada versión queda
+        archivada.
+      </p>
+    </article>
+    <article>
+      <h3>Para el paciente</h3>
+      <p class="u-mb-0">
+        Consulta únicamente tus estudios publicados, descarga el PDF titulado con
+        tu cédula y revisa las recomendaciones del profesional.
+      </p>
+    </article>
+    <article>
+      <h3>Para el curso</h3>
+      <p class="u-mb-0">
+        Seis módulos con responsabilidad única, pruebas automatizadas y una
+        bitácora que permite auditar datos, modelo y decisiones.
+      </p>
+    </article>
+  </div>
+</section>
+
+<div class="actions u-mt-4">
+  <a class="btn btn--primary" href="{% url 'core:about' %}">Ver el flujo completo</a>
+  <a class="linklike" href="{% url 'core:privacy' %}">Cómo tratamos los datos</a>
+</div>
+{% endblock %}
+
+{% block main_class %}wrap page{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Acceso restringido — UAO Neumonía{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth__card">
+    <h1>Acceso restringido</h1>
+    <p>No tienes permisos para abrir esta sección o este estudio.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="{% url 'core:dashboard' %}">Volver al panel</a>
+      <a class="linklike" href="{% url 'core:landing' %}">Ir al inicio</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

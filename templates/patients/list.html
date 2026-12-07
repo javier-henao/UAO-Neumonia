@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Pacientes — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Pacientes</h1>
+    <p>{{ total }} registro{{ total|pluralize }} en el sistema.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--primary" href="{% url 'patients:create' %}">
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      Registrar paciente
+    </a>
+  </div>
+</header>
+
+<form class="form u-mb-4" method="get" role="search">
+  <div class="field">
+    <label for="q">Buscar por cédula o nombre</label>
+    <div class="actions">
+      <input type="search" id="q" name="q" value="{{ query }}" autocomplete="off" style="flex:1 1 18rem;">
+      <button class="btn btn--ghost" type="submit">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        Buscar
+      </button>
+      {% if query %}<a class="linklike" href="{% url 'patients:list' %}">Limpiar</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+{% if patients %}
+  <div class="panel">
+    <div class="table-wrap">
+      <table class="table table--stack">
+        <thead>
+          <tr>
+            <th>Cédula</th>
+            <th>Paciente</th>
+            <th>Edad</th>
+            <th>Contacto</th>
+            <th class="num">Estudios</th>
+            <th>Portal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for patient in patients %}
+            <tr>
+              <td data-label="Cédula" class="u-mono">
+                <a href="{% url 'patients:detail' patient.cedula %}">{{ patient.cedula }}</a>
+              </td>
+              <td data-label="Paciente">
+                <a href="{% url 'patients:detail' patient.cedula %}">{{ patient.full_name }}</a>
+              </td>
+              <td data-label="Edad">{{ patient.age_display }}</td>
+              <td data-label="Contacto">
+                {% if patient.email %}{{ patient.email }}{% else %}<span class="u-muted">Sin correo</span>{% endif %}
+              </td>
+              <td data-label="Estudios" class="num">{{ patient.study_count }}</td>
+              <td data-label="Portal">
+                {% if patient.user %}
+                  <span class="badge badge--ok">Activo</span>
+                {% else %}
+                  <span class="badge">Sin acceso</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="actions u-mt-4">
+        {% if page_obj.has_previous %}
+          <a class="btn btn--ghost btn--small" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Anterior</a>
+        {% endif %}
+        <span class="u-small u-muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="btn btn--ghost btn--small" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Siguiente</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p>{% if query %}No encontramos pacientes con “{{ query }}”.{% else %}Todavía no hay pacientes registrados.{% endif %}</p>
+    <a class="btn btn--primary" href="{% url 'patients:create' %}">Registrar el primero</a>
+  </div>
+{% endif %}
+{% endblock %}

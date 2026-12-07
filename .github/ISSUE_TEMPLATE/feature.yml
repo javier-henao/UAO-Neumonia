@@ -1,0 +1,32 @@
+name: Funcionalidad
+description: Propón una mejora o nueva capacidad
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: Qué necesidad resuelve y para quién.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Comportamiento esperado y criterios de aceptación.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Alcance
+      options:
+        - label: Afecta el modelo de datos
+        - label: Afecta la privacidad o el consentimiento
+        - label: Afecta el PDF o el correo
+        - label: Requiere actualizar CONSTITUTION.md

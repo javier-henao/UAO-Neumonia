@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Cómo funciona — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Cómo funciona</h1>
+    <p>Del archivo DICOM al informe trazable, sin saltarse la revisión profesional.</p>
+  </div>
+</header>
+
+<div class="stack">
+  <section class="panel" aria-labelledby="pipeline-title">
+    <h2 id="pipeline-title">El recorrido de un estudio</h2>
+    <ol class="trace" style="border:0; padding:0;">
+      <li><span class="trace__num" aria-hidden="true">1</span><span><span class="trace__title">Leer</span><span class="trace__desc">DICOM o JPEG, con normalización a RGB y verificación de formato.</span></span></li>
+      <li><span class="trace__num" aria-hidden="true">2</span><span><span class="trace__title">Preprocesar</span><span class="trace__desc">512 × 512, escala de grises, CLAHE y normalización entre 0 y 1.</span></span></li>
+      <li><span class="trace__num" aria-hidden="true">3</span><span><span class="trace__title">Predecir</span><span class="trace__desc">Clasificación en bacteriana, viral o sin neumonía, con probabilidad.</span></span></li>
+      <li><span class="trace__num" aria-hidden="true">4</span><span><span class="trace__title">Explicar</span><span class="trace__desc">Grad-CAM sobre la última capa convolucional del modelo.</span></span></li>
+      <li><span class="trace__num" aria-hidden="true">5</span><span><span class="trace__title">Mostrar y archivar</span><span class="trace__desc">Imagen, mapa de calor, informe y bitácora de cada acción.</span></span></li>
+    </ol>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h2>CRISP-DM como cronograma</h2>
+      <p>
+        Comprensión del negocio y de los datos, preparación, modelado, evaluación
+        y despliegue. El proyecto no termina cuando el modelo acierta: termina
+        cuando otra persona puede reproducirlo y auditarlo.
+      </p>
+      <p class="u-mb-0">
+        La preparación consume la mayor parte del tiempo. Por eso el pipeline de
+        imágenes es explícito, probado y separado de la interfaz.
+      </p>
+    </section>
+    <section class="panel">
+      <h2>ASUM-DM para auditar</h2>
+      <p>
+        Cada artefacto tiene responsable, versión y evidencia: código en Git,
+        datos fuera del repositorio, modelo en un registro y bitácora de eventos
+        por estudio.
+      </p>
+      <p class="u-mb-0">
+        El sistema conserva quién cargó, quién revisó, cuándo se publicó y cada
+        descarga o envío del informe.
+      </p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Los seis módulos del curso</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Módulo</th><th>Responsabilidad única</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="u-mono">read_img.py</td><td>Leer DICOM y JPEG.</td></tr>
+          <tr><td class="u-mono">preprocess_img.py</td><td>Redimensionar, gris, CLAHE y normalizar.</td></tr>
+          <tr><td class="u-mono">load_model.py</td><td>Cargar los pesos una sola vez.</td></tr>
+          <tr><td class="u-mono">grad_cam.py</td><td>Generar el mapa de calor.</td></tr>
+          <tr><td class="u-mono">integrator.py</td><td>Orquestar preprocesar, predecir y explicar.</td></tr>
+          <tr><td class="u-mono">ui.py</td><td>Adaptar el flujo a la interfaz web.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="alert" aria-labelledby="limits-title">
+    <strong id="limits-title">Límites del proyecto</strong>
+    <p class="u-mb-0">
+      Es una herramienta educativa. No reemplaza una lectura radiológica, no
+      emite diagnóstico definitivo y no debe usarse con pacientes reales sin
+      validación clínica, comité de ética y dispositivos certificados.
+    </p>
+  </section>
+</div>
+{% endblock %}

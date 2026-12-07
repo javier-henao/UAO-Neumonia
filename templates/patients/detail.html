@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }} — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>{{ patient.full_name }}</h1>
+    <p>Cédula {{ patient.cedula }}. {{ patient.age_display }}.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="{% url 'patients:edit' patient.cedula %}">Editar datos</a>
+    <a class="btn btn--primary" href="{% url 'studies:create' %}?cedula={{ patient.cedula|urlencode }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      Nuevo estudio
+    </a>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="rail__block">
+      <p class="rail__label">Resumen</p>
+      <dl class="meta-list">
+        <div><dt>Cédula</dt><dd class="u-mono">{{ patient.cedula }}</dd></div>
+        <div><dt>Edad</dt><dd>{{ patient.age_display }}</dd></div>
+        <div><dt>Sexo</dt><dd>{{ patient.get_sex_display|default:"No registrado" }}</dd></div>
+        <div><dt>Estudios</dt><dd>{{ studies|length }}</dd></div>
+      </dl>
+    </div>
+    <div class="rail__block">
+      <p class="rail__label">Consentimientos</p>
+      <p class="u-small">
+        Datos clínicos:
+        {% if patient.consent_data %}<span class="badge badge--ok">Autorizado</span>{% else %}<span class="badge badge--accent">Pendiente</span>{% endif %}
+      </p>
+      <p class="u-small u-mb-0">
+        Correo:
+        {% if patient.consent_email %}<span class="badge badge--ok">Autorizado</span>{% else %}<span class="badge">No autorizado</span>{% endif %}
+      </p>
+    </div>
+  </aside>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="contact-title">
+      <div class="panel__head"><h2 id="contact-title">Contacto</h2></div>
+      <dl class="meta-list">
+        <div><dt>Correo</dt><dd>{{ patient.email|default:"Sin registrar" }}</dd></div>
+        <div><dt>Teléfono</dt><dd>{{ patient.phone|default:"Sin registrar" }}</dd></div>
+        <div><dt>Registrado por</dt><dd>{{ patient.created_by.display_name }}</dd></div>
+        <div><dt>Fecha de registro</dt><dd>{{ patient.created_at|date:"d/m/Y H:i" }}</dd></div>
+      </dl>
+      {% if patient.notes %}
+        <p class="u-small u-mt-4 u-mb-0"><strong>Notas:</strong> {{ patient.notes }}</p>
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="studies-title">
+      <div class="panel__head">
+        <h2 id="studies-title">Estudios</h2>
+        <a class="linklike u-small" href="{% url 'studies:create' %}?cedula={{ patient.cedula|urlencode }}">Cargar radiografía</a>
+      </div>
+      {% if studies %}
+        <div class="table-wrap">
+          <table class="table table--stack">
+            <thead>
+              <tr><th>Fecha</th><th>Resultado</th><th>Estado</th><th class="num">Informes</th><th></th></tr>
+            </thead>
+            <tbody>
+              {% for study in studies %}
+                <tr>
+                  <td data-label="Fecha">{{ study.study_date|date:"d/m/Y" }}</td>
+                  <td data-label="Resultado">
+                    {% if study.prediction %}
+                      {{ study.get_prediction_display }}
+                      <span class="u-tiny u-muted">{{ study.probability_percent }}</span>
+                    {% else %}
+                      <span class="u-muted">Sin procesar</span>
+                    {% endif %}
+                  </td>
+                  <td data-label="Estado">
+                    {% if study.status == "published" %}
+                      <span class="badge badge--ok">Publicado</span>
+                    {% elif study.status == "processed" %}
+                      <span class="badge badge--warn">Por publicar</span>
+                    {% else %}
+                      <span class="badge">Creado</span>
+                    {% endif %}
+                  </td>
+                  <td data-label="Informes" class="num">{{ study.reports.count }}</td>
+                  <td data-label="Abrir"><a href="{% url 'studies:detail' study.pk %}">Abrir</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty">
+          <p class="u-mb-0">Este paciente aún no tiene estudios.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="portal-title">
+      <div class="panel__head"><h2 id="portal-title">Acceso al portal</h2></div>
+      {% if patient.user %}
+        <p class="u-mb-0">
+          Cuenta activa: <strong>{{ patient.user.email }}</strong>.
+          El paciente puede consultar sus estudios publicados y descargar sus informes.
+        </p>
+      {% else %}
+        <p>
+          Crea la cuenta para que el paciente consulte sus resultados sin pasar
+          por el personal clínico. La contraseña se define aquí y debe entregarse
+          por un canal seguro.
+        </p>
+        <form class="form form--narrow" method="post" action="{% url 'patients:portal_access' patient.cedula %}" novalidate>
+          {% csrf_token %}
+          {% for field in portal_form %}
+            {% include "partials/field.html" with field=field %}
+          {% endfor %}
+          <div class="form__actions">
+            <button class="btn btn--primary" type="submit">Crear acceso al portal</button>
+          </div>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

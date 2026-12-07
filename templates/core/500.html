@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Error del servidor — UAO Neumonía{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth__card">
+    <h1>Algo falló en el servidor</h1>
+    <p>El equipo ya puede revisar el evento. Intenta de nuevo en unos minutos.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="{% url 'core:landing' %}">Ir al inicio</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

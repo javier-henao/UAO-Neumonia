@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Enviar informe — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Enviar informe</h1>
+    <p>{{ study.patient.full_name }}. Cédula {{ study.patient.cedula }}. Versión {{ report.version }}.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="{% url 'studies:detail' study.pk %}">Volver al estudio</a>
+  </div>
+</header>
+
+<div class="split">
+  <section class="panel" aria-labelledby="send-title">
+    <div class="panel__head"><h2 id="send-title">Destinatario</h2></div>
+    {% include "partials/form_errors.html" %}
+    <form class="form" method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% include "partials/field.html" with field=field %}
+      {% endfor %}
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit">
+          <svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>
+          Enviar informe
+        </button>
+        <a class="linklike" href="{% url 'studies:detail' study.pk %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="stack">
+    <div class="panel panel--soft">
+      <h2>Antes de enviar</h2>
+      <ul class="u-mb-0">
+        <li>El paciente debe haber autorizado el envío por correo.</li>
+        <li>El archivo adjunto se llama <span class="u-mono">{{ study.patient.cedula }}.pdf</span>.</li>
+        <li>El envío queda registrado en la bitácora con fecha y responsable.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Resumen del informe</h2>
+      <dl class="meta-list">
+        <div><dt>Versión</dt><dd>v{{ report.version }}</dd></div>
+        <div><dt>Huella</dt><dd class="u-tiny u-mono">{{ report.sha256|slice:":16" }}</dd></div>
+        <div><dt>Generado</dt><dd>{{ report.created_at|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt>Enviado</dt><dd>{{ report.emailed_at|date:"d/m/Y H:i"|default:"Nunca" }}</dd></div>
+      </dl>
+    </div>
+  </aside>
+</div>
+{% endblock %}

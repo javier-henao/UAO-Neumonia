@@ -1,18 +1,14 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
-from tkinter import *
-from tkinter import ttk, font, filedialog, Entry
-
-from tkinter.messagebox import askokcancel, showinfo, WARNING
-import getpass
-from PIL import ImageTk, Image
 import csv
-import pyautogui
-import tkcap
-import img2pdf
+from tkinter import *
+from tkinter import filedialog, font, ttk
+from tkinter.messagebox import WARNING, askokcancel, showinfo
+
 import numpy as np
-import time
+import tkcap
+from PIL import Image, ImageTk
+
 tf.compat.v1.disable_eager_execution()
 tf.compat.v1.experimental.output_all_intermediates(True)
 import cv2
@@ -142,14 +138,10 @@ class App:
         self.button1 = ttk.Button(
             self.root, text="Predecir", state="disabled", command=self.run_model
         )
-        self.button2 = ttk.Button(
-            self.root, text="Cargar Imagen", command=self.load_img_file
-        )
+        self.button2 = ttk.Button(self.root, text="Cargar Imagen", command=self.load_img_file)
         self.button3 = ttk.Button(self.root, text="Borrar", command=self.delete)
         self.button4 = ttk.Button(self.root, text="PDF", command=self.create_pdf)
-        self.button6 = ttk.Button(
-            self.root, text="Guardar", command=self.save_results_csv
-        )
+        self.button6 = ttk.Button(self.root, text="Guardar", command=self.save_results_csv)
 
         #   WIDGETS POSITIONS
         self.lab1.place(x=110, y=65)
@@ -208,14 +200,12 @@ class App:
         print("OK")
         self.text_img2.image_create(END, image=self.img2)
         self.text2.insert(END, self.label)
-        self.text3.insert(END, "{:.2f}".format(self.proba) + "%")
+        self.text3.insert(END, f"{self.proba:.2f}" + "%")
 
     def save_results_csv(self):
         with open("historial.csv", "a") as csvfile:
             w = csv.writer(csvfile, delimiter="-")
-            w.writerow(
-                [self.text1.get(), self.label, "{:.2f}".format(self.proba) + "%"]
-            )
+            w.writerow([self.text1.get(), self.label, f"{self.proba:.2f}" + "%"])
             showinfo(title="Guardar", message="Los datos se guardaron con éxito.")
 
     def create_pdf(self):

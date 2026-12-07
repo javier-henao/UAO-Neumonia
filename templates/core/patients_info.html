@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Para pacientes — UAO Neumonía{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Para pacientes</h1>
+    <p>Qué guarda la plataforma, quién puede verlo y cómo solicitar tu informe.</p>
+  </div>
+</header>
+
+<div class="split">
+  <div class="stack">
+    <section class="panel">
+      <h2>Qué encuentras en tu portal</h2>
+      <ul>
+        <li>Tus estudios publicados, ordenados por fecha.</li>
+        <li>La radiografía y el mapa de calor generado.</li>
+        <li>La impresión diagnóstica del profesional y sus recomendaciones.</li>
+        <li>El informe en PDF, titulado con tu cédula.</li>
+      </ul>
+      <p class="u-mb-0">
+        Solo ves tus propios estudios y solo después de que un profesional los
+        revise y publique.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Cómo obtener acceso</h2>
+      <p>
+        El personal de salud registra tu cédula y tu correo. Después crea tu
+        cuenta del portal y te entrega la contraseña por un canal seguro.
+      </p>
+      <p class="u-mb-0">
+        Si cambiaste de correo o no recuerdas tu acceso, escribe a
+        <a href="mailto:{{ support_email }}">{{ support_email }}</a>.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Recomendaciones de uso</h2>
+      <ul class="u-mb-0">
+        <li>Lleva el informe a tu próxima consulta médica.</li>
+        <li>No interpretes el porcentaje como un diagnóstico.</li>
+        <li>Si tienes fiebre, dificultad para respirar o dolor en el pecho, busca atención inmediata.</li>
+        <li>Pide que eliminen tus datos cuando ya no sean necesarios.</li>
+      </ul>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <div class="callout">
+      <h2>Tu información, bajo control</h2>
+      <p class="u-mb-0">
+        Las radiografías y los informes no son públicos. El acceso exige
+        autenticación y se registra cada consulta, descarga o envío.
+      </p>
+    </div>
+    <div class="panel panel--soft">
+      <h2>Un límite importante</h2>
+      <p class="u-mb-0">
+        Esta plataforma es un ejercicio académico. No sustituye una consulta
+        médica ni un servicio de urgencias.
+      </p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

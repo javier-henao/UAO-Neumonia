@@ -1,0 +1,18 @@
+#!/usr/bin/env python
+"""Utilidad de línea de comandos de Django para tareas administrativas."""
+
+import os
+import sys
+
+
+def main() -> None:
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "src.config.settings")
+    try:
+        from django.core.management import execute_from_command_line
+    except ImportError as exc:  # pragma: no cover - diagnóstico
+        raise ImportError("No fue posible importar Django. Ejecuta `make install`.") from exc
+    execute_from_command_line(sys.argv)
+
+
+if __name__ == "__main__":
+    main()

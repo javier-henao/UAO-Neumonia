@@ -1,105 +1,342 @@
-## Hola! Bienvenido a la herramienta para la detección rápida de neumonía
+# UAO Neumonía
 
-Deep Learning aplicado en el procesamiento de imágenes radiográficas de tórax en formato DICOM con el fin de clasificarlas en 3 categorías diferentes:
+Plataforma web educativa para el apoyo a la lectura de radiografías de tórax. Convierte el
+detector de neumonía de escritorio en un expediente multiusuario con panel profesional,
+portal del paciente, informes PDF versionados y trazabilidad auditable.
 
-1. Neumonía Bacteriana
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Pruebas](https://img.shields.io/badge/pruebas-277%20pytest-0B4F4A)
+![Licencia](https://img.shields.io/badge/licencia-MIT-2E7D32)
 
-2. Neumonía Viral
+> **Aviso educativo.** Este proyecto no es un dispositivo médico, no emite diagnósticos y no
+> reemplaza la lectura de un profesional. No debe usarse con pacientes reales sin validación
+> clínica, comité de ética y las certificaciones sanitarias correspondientes.
 
-3. Sin Neumonía
+![Portada en modo claro](docs/capturas/portada-claro.png)
 
-Aplicación de una técnica de explicación llamada Grad-CAM para resaltar con un mapa de calor las regiones relevantes de la imagen de entrada.
+## Tabla de contenidos
 
----
+1. [Qué resuelve](#qué-resuelve)
+2. [Funcionalidades por rol](#funcionalidades-por-rol)
+3. [Stack](#stack)
+4. [Inicio rápido](#inicio-rápido)
+5. [Credenciales de demostración](#credenciales-de-demostración)
+6. [Arquitectura](#arquitectura)
+7. [Pipeline de imágenes](#pipeline-de-imágenes)
+8. [Informe PDF, correo y trazabilidad](#informe-pdf-correo-y-trazabilidad)
+9. [Pruebas y calidad](#pruebas-y-calidad)
+10. [Modo demostración y modelo real](#modo-demostración-y-modelo-real)
+11. [Despliegue en Railway](#despliegue-en-railway)
+12. [Estructura del repositorio](#estructura-del-repositorio)
+13. [CRISP-DM y ASUM-DM](#crisp-dm-y-asum-dm)
+14. [Privacidad y límites](#privacidad-y-límites)
+15. [Contribución](#contribución)
+16. [Licencia y créditos](#licencia-y-créditos)
 
-## Uso de la herramienta:
+## Qué resuelve
 
-A continuación le explicaremos cómo empezar a utilizarla.
+El repositorio original (`dalquinones/UAO-Neumonia`) abre una ventana de Tkinter, guarda un CSV
+y produce un PDF capturando la pantalla. No tiene pruebas, entorno reproducible ni forma de
+distinguir usuarios. Esta versión conserva el flujo clínico del curso y lo lleva a web:
 
-Requerimientos necesarios para el funcionamiento:
+- el profesional registra al paciente, carga la radiografía, revisa el resultado y publica;
+- el paciente entra con su cédula, ve solo sus estudios publicados y descarga su informe;
+- cada acción queda en una bitácora con responsable, fecha, versión del modelo y huella del
+  archivo;
+- el PDF se titula con la cédula y se puede reimprimir sin borrar versiones anteriores.
 
-- Instale Anaconda para Windows siguiendo las siguientes instrucciones:
-  https://docs.anaconda.com/anaconda/install/windows/
+| Panel profesional | Estudio con Grad-CAM |
+|---|---|
+| ![Panel](docs/capturas/panel-profesional.png) | ![Estudio](docs/capturas/estudio.png) |
 
-- Abra Anaconda Prompt y ejecute las siguientes instrucciones:
+| Portal del paciente | Modo oscuro |
+|---|---|
+| ![Portal](docs/capturas/portal-paciente.png) | ![Portada oscura](docs/capturas/portada-oscuro.png) |
 
-  conda create -n tf tensorflow
+## Funcionalidades por rol
 
-  conda activate tf
+### Profesional de salud
 
-  cd UAO-Neumonia
+- Registro de pacientes con cédula única, fecha de nacimiento, contacto y consentimientos.
+- Búsqueda por cédula o nombre y expediente con todos los estudios.
+- Carga de DICOM, JPEG o PNG con validación de formato y tamaño.
+- Inferencia con probabilidad y mapa de calor.
+- Revisión obligatoria: impresión diagnóstica y recomendaciones antes de publicar.
+- Generación de PDF, reimpresión versionada y envío por correo autorizado.
+- Bitácora por estudio y panel con actividad reciente.
 
-  pip install -r requirements.txt
+### Paciente
 
-  python detector_neumonia.py
+- Acceso con usuario o correo; la cuenta la crea el personal de salud.
+- Historial de estudios publicados, ordenado por fecha.
+- Radiografía, mapa de calor, impresión y recomendaciones.
+- Descarga del informe PDF.
+- Datos personales y estado de sus consentimientos.
 
-Uso de la Interfaz Gráfica:
+### Administración
 
-- Ingrese la cédula del paciente en la caja de texto
-- Presione el botón 'Cargar Imagen', seleccione la imagen del explorador de archivos del computador (Imagenes de prueba en https://drive.google.com/drive/folders/1WOuL0wdVC6aojy8IfssHcqZ4Up14dy0g?usp=drive_link)
-- Presione el botón 'Predecir' y espere unos segundos hasta que observe los resultados
-- Presione el botón 'Guardar' para almacenar la información del paciente en un archivo excel con extensión .csv
-- Presione el botón 'PDF' para descargar un archivo PDF con la información desplegada en la interfaz
-- Presión el botón 'Borrar' si desea cargar una nueva imagen
+- Django Admin para usuarios, pacientes, estudios, informes y envíos.
+- Roles `doctor`, `patient` y `admin`; los permisos se validan en cada vista y descarga.
 
----
+## Stack
 
-## Arquitectura de archivos propuesta.
+| Capa | Tecnología |
+|---|---|
+| Lenguaje | Python 3.13, `uv` y `uv.lock` |
+| Web | Django 5.2 LTS, plantillas server-side, WhiteNoise, Gunicorn |
+| Base de datos | PostgreSQL 17 (`psycopg`) |
+| Imágenes | NumPy, OpenCV headless, pydicom, Pillow |
+| PDF | ReportLab |
+| Inferencia | TensorFlow/Keras como extra opcional (`uv sync --extra ml`) |
+| Calidad | Ruff, `ty`, pytest, pytest-django, pre-commit, GitHub Actions |
+| Despliegue | Docker, Docker Compose y Railway |
 
-## detector_neumonia.py
+## Inicio rápido
 
-Contiene el diseño de la interfaz gráfica utilizando Tkinter.
+Requisitos: Python 3.13, [`uv`](https://docs.astral.sh/uv/), PostgreSQL 17 y `make`.
 
-Los botones llaman métodos contenidos en otros scripts.
+```bash
+# 1. Clonar
+git clone <URL_DEL_REPOSITORIO> UAO-Neumonia
+cd UAO-Neumonia
 
-## integrator.py
+# 2. Crear la base local
+createdb uao_neumonia
 
-Es un módulo que integra los demás scripts y retorna solamente lo necesario para ser visualizado en la interfaz gráfica.
-Retorna la clase, la probabilidad y una imagen el mapa de calor generado por Grad-CAM.
+# 3. Configurar variables
+cp .env.example .env
 
-## read_img.py
+# 4. Instalar dependencias (genera .venv)
+make install
 
-Script que lee la imagen en formato DICOM para visualizarla en la interfaz gráfica. Además, la convierte a arreglo para su preprocesamiento.
+# 5. Migrar y cargar la demo
+make migrate
+make seed
 
-## preprocess_img.py
+# 6. Ejecutar
+make run
+```
 
-Script que recibe el arreglo proveniento de read_img.py, realiza las siguientes modificaciones:
+Abre `http://127.0.0.1:8765/`.
 
-- resize a 512x512
-- conversión a escala de grises
-- ecualización del histograma con CLAHE
-- normalización de la imagen entre 0 y 1
-- conversión del arreglo de imagen a formato de batch (tensor)
+**Criterio del curso:** una persona puede clonar, migrar y ejecutar en menos de cinco
+minutos. `make install` es el único paso que descarga dependencias.
 
-## load_model.py
+### Credenciales de demostración
 
-Script que lee el archivo binario del modelo de red neuronal convolucional previamente entrenado llamado 'WilhemNet86.h5'.
+`make seed` crea datos sintéticos, no una radiografía real:
 
-## grad_cam.py
+| Rol | Usuario | Contraseña |
+|---|---|---|
+| Profesional | `medico@uao.edu.co` | `DemoUAO2026*` |
+| Paciente | `10000001` | `DemoUAO2026*` |
 
-Script que recibe la imagen y la procesa, carga el modelo, obtiene la predicción y la capa convolucional de interés para obtener las características relevantes de la imagen.
+Cambia estas claves antes de cualquier despliegue público.
 
----
+### Comandos útiles
 
-## Acerca del Modelo
+```bash
+make help          # lista todos los targets
+make check         # lint + formato + tipos + pruebas
+make test-cov      # pruebas con cobertura
+make seed          # datos de demostración (idempotente)
+make run           # servidor en 127.0.0.1:8765
+make migrate       # aplica migraciones
+make superuser     # crea un administrador
+make deploy-check  # verifica configuración de producción
+```
 
-La red neuronal convolucional implementada (CNN) es basada en el modelo implementado por F. Pasa, V.Golkov, F. Pfeifer, D. Cremers & D. Pfeifer
-en su artículo Efcient Deep Network Architectures for Fast Chest X-Ray Tuberculosis Screening and Visualization.
+## Arquitectura
 
-Está compuesta por 5 bloques convolucionales, cada uno contiene 3 convoluciones; dos secuenciales y una conexión 'skip' que evita el desvanecimiento del gradiente a medida que se avanza en profundidad.
-Con 16, 32, 48, 64 y 80 filtros de 3x3 para cada bloque respectivamente.
+```text
+Navegador
+   │ HTTPS
+   ▼
+Django (Gunicorn)
+   ├── accounts   → usuario, rol, cédula, autenticación por correo
+   ├── patients   → paciente, consentimientos, portal
+   ├── studies    → estudio, inferencia, eventos, archivos privados
+   ├── reports    → PDF versionado, correo, entregas
+   ├── core       → portada, panel, salud, middleware, comandos
+   └── ml         → read_img · preprocess_img · load_model · grad_cam · integrator
+        │
+        ├── PostgreSQL (metadatos, versiones, auditoría)
+        └── Almacenamiento privado (radiografías, mapas de calor, PDF)
+```
 
-Después de cada bloque convolucional se encuentra una capa de max pooling y después de la última una capa de Average Pooling seguida por tres capas fully-connected (Dense) de 1024, 1024 y 3 neuronas respectivamente.
+### Modelo de datos
 
-Para regularizar el modelo utilizamos 3 capas de Dropout al 20%; dos en los bloques 4 y 5 conv y otra después de la 1ra capa Dense.
+```text
+User 1 ─── 0..1 Patient 1 ─── * Study 1 ─── * ClinicalReport 1 ─── * EmailDelivery
+                                              │
+                                              └── * StudyEvent (bitácora)
+```
 
-## Acerca de Grad-CAM
+- `Patient.cedula` es única. `Patient.user` es opcional: un paciente puede existir sin portal.
+- `Study` usa UUID público, guarda huella SHA-256, clase, probabilidad, versión del modelo,
+  modo de inferencia, revisión y estado (`draft`, `processed`, `published`, `archived`).
+- `ClinicalReport` versiona los PDF por estudio. Reimprimir crea `v2`, `v3`, etc.
+- `StudyEvent` registra creación, inferencia, consulta, publicación, generación, descarga,
+  reimpresión, correo y acceso denegado.
 
-Es una técnica utilizada para resaltar las regiones de una imagen que son importantes para la clasificación. Un mapeo de activaciones de clase para una categoría en particular indica las regiones de imagen relevantes utilizadas por la CNN para identificar esa categoría.
+### Reglas de acceso
 
-Grad-CAM realiza el cálculo del gradiente de la salida correspondiente a la clase a visualizar con respecto a las neuronas de una cierta capa de la CNN. Esto permite tener información de la importancia de cada neurona en el proceso de decisión de esa clase en particular. Una vez obtenidos estos pesos, se realiza una combinación lineal entre el mapa de activaciones de la capa y los pesos, de esta manera, se captura la importancia del mapa de activaciones para la clase en particular y se ve reflejado en la imagen de entrada como un mapa de calor con intensidades más altas en aquellas regiones relevantes para la red con las que clasificó la imagen en cierta categoría.
+- El profesional ve todos los estudios.
+- El paciente ve solo estudios publicados de su propia cédula.
+- Las imágenes y los PDF se sirven por vistas autenticadas; `MEDIA_URL` no está expuesto en
+  `urls.py`.
+- Cada descarga, reimpresión o envío deja un evento.
 
-## Proyecto original realizado por:
+## Pipeline de imágenes
 
-Isabella Torres Revelo - https://github.com/isa-tr
-Nicolas Diaz Salazar - https://github.com/nicolasdiazsalazar
+Los seis módulos exigidos por el curso viven en `src/ml/`:
+
+| Módulo | Responsabilidad |
+|---|---|
+| `read_img.py` | Leer DICOM, JPEG o PNG y normalizar a RGB uint8. |
+| `preprocess_img.py` | Redimensionar a 512 × 512, gris, CLAHE y normalizar a `[0, 1]`. |
+| `load_model.py` | Cargar el `.h5` una sola vez, con caché y versión por hash. |
+| `grad_cam.py` | Calcular Grad-CAM y superponer el mapa de calor. |
+| `integrator.py` | Orquestar preprocesar → predecir → explicar. |
+| `ui.py` | Adaptador web: formularios, permisos y presentación. |
+
+El contrato de salida del preprocesamiento es `(1, 512, 512, 1)` `float32` en `[0, 1]` y está
+cubierto por pruebas.
+
+## Informe PDF, correo y trazabilidad
+
+- El PDF incluye paciente, cédula, edad, fecha, resultado, probabilidad, versión del modelo,
+  radiografía, mapa de calor, impresión profesional, recomendaciones y aviso educativo.
+- El archivo descargado se llama `<cedula>.pdf`; internamente cada versión usa
+  `reports/<cedula>/<estudio>/informe-vN.pdf`.
+- El correo adjunta el PDF solo si el paciente registró correo y autorizó el envío.
+- Cada intento de envío queda en `EmailDelivery` con estado, error y fecha.
+- La bitácora permite reconstruir qué ocurrió con cada estudio y quién lo hizo.
+
+## Pruebas y calidad
+
+```bash
+make check
+```
+
+- **277 pruebas** con pytest y patrón AAA.
+- Cobertura de modelos, formularios, servicios, pipeline de imágenes, PDF, correo,
+  permisos, accesos, comandos y flujo clínico completo.
+- Ruff para lint y formato; `ty` para tipos (con las reglas de Django documentadas en
+  `CONSTITUTION.md`).
+- CI en GitHub Actions con PostgreSQL de servicio.
+
+```bash
+make test
+make test-cov
+uv run pre-commit run --all-files
+```
+
+## Modo demostración y modelo real
+
+Sin los pesos entrenados, la aplicación funciona en **modo demostración**: una heurística
+docente calcula una distribución de probabilidad y genera un mapa de referencia. La interfaz,
+el PDF y la bitácora lo etiquetan como demostración. **No se inventan resultados clínicos.**
+
+Para activar el modelo real:
+
+1. Descarga el artefacto autorizado (`conv_MLP_84.h5` o `WilhemNet86.h5`; el README original
+   y las diapositivas mencionan nombres distintos).
+2. Verifica el orden de clases (`0 bacteriana`, `1 normal`, `2 viral`) y la capa
+   `conv10_thisone` usada por Grad-CAM.
+3. Instala el extra: `uv sync --extra ml`.
+4. Configura `ML_MODEL_PATH` y `ML_DEMO_MODE=False`.
+5. Ejecuta una prueba de humo y registra la versión del modelo.
+
+Detalle y checklist en [`docs/modelo.md`](docs/modelo.md).
+
+## Despliegue en Railway
+
+1. Crea un proyecto en Railway y agrega PostgreSQL.
+2. Conecta el repositorio; Railway detecta `Dockerfile` y `railway.json`.
+3. Define variables:
+   - `DJANGO_SECRET_KEY` (obligatoria, distinta a la de desarrollo).
+   - `DJANGO_ALLOWED_HOSTS` con el dominio de Railway.
+   - `DJANGO_CSRF_TRUSTED_ORIGINS=https://<dominio>`.
+   - `DATABASE_URL` (la inyecta Railway).
+   - `ML_DEMO_MODE=True` mientras no haya pesos validados.
+   - Variables SMTP si se enviará correo real.
+4. Agrega un volumen persistente montado en `/app/media`.
+5. Verifica `/salud/` y ejecuta `python manage.py createsuperuser` desde la consola.
+
+El contenedor aplica migraciones y `collectstatic` al arrancar (`scripts/start.sh`).
+
+### Prueba local con Docker
+
+```bash
+docker compose up --build
+```
+
+Abre `http://localhost:8765/`. Requiere Docker Desktop.
+
+## Estructura del repositorio
+
+```text
+UAO-Neumonia/
+├── manage.py
+├── src/
+│   ├── config/              # settings, urls, wsgi, asgi
+│   ├── core/                # portada, panel, salud, middleware
+│   ├── accounts/            # usuario, roles, autenticación
+│   ├── patients/            # pacientes y portal
+│   ├── studies/             # estudios, servicios, eventos
+│   ├── reports/             # PDF, correo, entregas
+│   └── ml/                  # pipeline de imágenes
+├── templates/               # plantillas Django
+├── static/                  # CSS, JS, fuentes Atkinson
+├── tests/                   # 277 pruebas
+├── docs/                    # arquitectura, modelo, capturas, legado
+├── scripts/start.sh
+├── .github/                 # CI, PR, issues, Dependabot
+├── Dockerfile
+├── docker-compose.yml
+├── railway.json
+├── Makefile
+├── CONSTITUTION.md
+└── pyproject.toml
+```
+
+## CRISP-DM y ASUM-DM
+
+**CRISP-DM** ordena el trabajo: comprensión del negocio y los datos, preparación, modelado,
+evaluación y despliegue. La preparación de imágenes está aislada y probada; el ciclo vuelve al
+inicio cuando cambian los datos o el modelo.
+
+**ASUM-DM** aporta la auditoría: código en Git, datos y pesos fuera del repositorio, informes
+versionados y bitácora por estudio. `CONSTITUTION.md` es la fuente única de verdad y registra
+las decisiones técnicas.
+
+## Privacidad y límites
+
+- Las imágenes y los PDF no son públicos; se sirven por vistas autenticadas.
+- El acceso del paciente exige consentimiento de datos; el correo exige autorización expresa.
+- Los datos de demostración son sintéticos.
+- No se usan imágenes para entrenar sin autorización específica y protocolo ético.
+- El proyecto sigue los principios de la Ley 1581 de 2012 (Colombia) y las políticas de la
+  Universidad Autónoma de Occidente.
+- No es un dispositivo médico. Ante síntomas respiratorios, busca atención profesional.
+
+## Contribución
+
+Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) y [`CONSTITUTION.md`](CONSTITUTION.md). Usa
+Conventional Commits, abre un Pull Request con la plantilla y asegúrate de que `make check`
+pase. No incluyas datos clínicos reales, pesos ni secretos en el repositorio.
+
+## Licencia y créditos
+
+Licencia MIT. Ver [`LICENSE`](LICENSE).
+
+Proyecto original: Isabella Torres Revelo y Nicolás Díaz Salazar, repositorio
+[`dalquinones/UAO-Neumonia`](https://github.com/dalquinones/UAO-Neumonia). Esta adaptación web
+conserva el flujo académico y añade Django, PostgreSQL, PDF versionado, correo, auditoría y
+pruebas automatizadas.
+
+Curso: Desarrollo de Proyectos de Inteligencia Artificial, Universidad Autónoma de Occidente,
+2026-6B. Profesor: Jan Polanco Velasco.
