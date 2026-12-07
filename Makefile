@@ -7,7 +7,7 @@ SHELL := /bin/bash
 
 .PHONY: help install install-ml dev pre-commit-install pre-commit lint format format-check \
         typecheck test test-cov check db-create migrate makemigrations seed run model-status \
-        email-test superuser deploy-check docker-build docker-up docker-down pr-merge clean
+        email-test scan-skill superuser deploy-check docker-build docker-up docker-down pr-merge clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -66,6 +66,9 @@ email-test: ## Envía un correo de prueba: make email-test TO=correo
 
 model-status: ## Verifica el modelo real y opcionalmente predice una imagen
 	uv run python manage.py model_status
+
+scan-skill: ## Audita la skill del proyecto con SkillSpector
+	skillspector scan .opencode/skills/radiografia-segura/ --no-llm
 
 superuser: ## Crea un superusuario
 	uv run python manage.py createsuperuser

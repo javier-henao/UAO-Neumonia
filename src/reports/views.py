@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import FileResponse, Http404
@@ -84,11 +85,12 @@ def report_download(request, pk, version: int):
         detail={"version": version, "sha256": report.sha256},
     )
     try:
-        handle = report.pdf_file.open("rb")
+        with report.pdf_file.open("rb") as handle:
+            content = handle.read()
     except FileNotFoundError as exc:  # pragma: no cover - almacenamiento externo
         raise Http404("El archivo del informe no está disponible.") from exc
     return FileResponse(
-        handle,
+        ContentFile(content),
         content_type="application/pdf",
         as_attachment=True,
         filename=f"{report.study.patient.cedula}.pdf",

@@ -112,10 +112,11 @@ def _png_from_array(array: np.ndarray, size: int = 512) -> io.BytesIO:
 
 
 def _png_from_path(path: str, size: int = 512) -> io.BytesIO:
-    image = PILImage.open(path).convert("RGB")
-    image.thumbnail((size, size))
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG", optimize=True)
+    with PILImage.open(path) as image:
+        rgb = image.convert("RGB")
+        rgb.thumbnail((size, size))
+        buffer = io.BytesIO()
+        rgb.save(buffer, format="PNG", optimize=True)
     buffer.seek(0)
     return buffer
 

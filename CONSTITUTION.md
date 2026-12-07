@@ -102,7 +102,9 @@ UAO-Neumonia/
 │   └── ml/                  # seis módulos del curso
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS y fuentes Atkinson Hyperlegible
-├── tests/                   # 289 pruebas
+├── tests/                   # 294 pruebas
+├── specs/                   # especificaciones y criterios de aceptación
+├── .opencode/               # MCP Engram, permisos y skill auditada
 ├── docs/                    # arquitectura, modelo y material legado
 ├── MANUAL_EQUIPO.md         # manual vivo para Daniela, Jorge y Javier
 ├── scripts/start.sh         # migraciones + collectstatic + Gunicorn
@@ -145,6 +147,11 @@ UAO-Neumonia/
 | GitHub Actions | CI (PostgreSQL + lint + tipos + pruebas) | `.github/workflows/ci.yml` |
 
 - `make check` ejecuta lint, formato, tipos y pruebas.
+- `pytest` corre con `filterwarnings = error`; un warning no ignorado rompe el build.
+- Cada mejora relevante parte de una spec con criterios de aceptación y un ciclo TDD
+  rojo → verde → refactor.
+- El MCP de Engram guarda decisiones técnicas; la skill `radiografia-segura` se audita con
+  SkillSpector antes de usarla.
 - Ningún commit se salta los hooks (`--no-verify` prohibido salvo causa documentada).
 - La CI debe estar en verde antes de fusionar un Pull Request.
 - El workflow `Manual del equipo` exige actualizar `MANUAL_EQUIPO.md` en PRs que toquen
@@ -203,6 +210,8 @@ git push
 | 2026-12-06 | Activar `conv_MLP_84.h5` y corregir Grad-CAM para Keras 3 | El artefacto del curso estaba disponible; se verificó con DICOM y JPEG y se ajustó la lectura de `model.outputs` |
 | 2026-12-07 | Railway conectado a GitHub `main` | El despliegue debe salir del código versionado, no de una carga local |
 | 2026-12-07 | Crear `MANUAL_EQUIPO.md` y verificarlo en CI | Documento vivo para Daniela, Jorge y Javier; el workflow exige actualizarlo en PRs de código |
+| 2026-12-07 | Validar NaN, infinitos y arreglos vacíos antes de OpenCV | El pipeline producía un tensor aparentemente válido con datos corruptos; se aplicó TDD y `PreprocessError` |
+| 2026-12-07 | Conectar Engram por MCP y auditar la skill del proyecto | Memoria persistente de decisiones y skill `radiografia-segura` con resultado SAFE |
 
 ## 10. Roadmap y tareas pendientes
 
@@ -210,11 +219,12 @@ git push
 - [x] Pipeline de imágenes y Grad-CAM.
 - [x] PDF clínico y envío por correo.
 - [x] Bitácora por estudio y versionado de informes.
-- [x] 289 pruebas automatizadas.
+- [x] 294 pruebas automatizadas.
 - [x] Docker, Compose y configuración de Railway.
 - [x] Verificar los pesos autorizados (`conv_MLP_84.h5`) y el orden de clases.
 - [x] Verificar Grad-CAM real con DICOM y JPEG.
 - [x] Publicar el repositorio y agregar colaboradores.
+- [x] Spec 001, TDD de validación, MCP Engram y skill auditada.
 - [ ] Proteger `main` y abrir los Pull Requests de mejora acordados.
 - [ ] Configurar SMTP real y dominio verificado.
 - [ ] Validación con comité de ética antes de usar datos reales.

@@ -100,6 +100,14 @@ Cualquier PR que cambie `src/`, `templates/`, `static/`, `Dockerfile`, `railway.
 `Makefile`, `pyproject.toml` o `.github/workflows/` debe actualizarlo y agregar una fila en su
 registro de cambios. El workflow `Manual del equipo` lo verifica y bloquea el PR si falta.
 
+### TDD, spec y herramientas agénticas
+
+- Toda mejora relevante empieza por una spec en `specs/` con criterios de aceptación.
+- Se aplica TDD: prueba que falla → código mínimo → refactor → `make check`.
+- La decisión técnica se guarda en Engram (MCP configurado en `.opencode/opencode.json`).
+- Las skills del proyecto se auditan con SkillSpector antes de usarlas.
+- No se eliminan pruebas existentes para “hacer pasar” un cambio.
+
 > 💡 **Regla de oro:** nunca hagas `push` a `main` "para ver si funciona". Verifica
 > localmente con `make check` antes de integrar.
 
