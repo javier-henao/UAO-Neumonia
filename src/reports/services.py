@@ -91,7 +91,9 @@ def send_report_email(report: ClinicalReport, *, user, request=None) -> EmailDel
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[patient.email],
     )
-    message.attach(report.download_filename, report.pdf_file.read(), "application/pdf")
+    with report.pdf_file.open("rb") as handle:
+        pdf_bytes = handle.read()
+    message.attach(report.download_filename, pdf_bytes, "application/pdf")
     try:
         message.send(fail_silently=False)
     except Exception as exc:  # pragma: no cover - depende del servidor de correo

@@ -165,7 +165,7 @@ def dicom_path(tmp_path):
             array = np.tile(row, (32, 1))
         dataset.Rows, dataset.Columns = array.shape[-2:]
         dataset.PixelData = array.tobytes()
-        dataset.save_as(str(path), write_like_original=False)
+        dataset.save_as(str(path), enforce_file_format=True)
         return path
 
     return _make

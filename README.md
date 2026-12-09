@@ -7,7 +7,7 @@ portal del paciente, informes PDF versionados y trazabilidad auditable.
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Pruebas](<https://img.shields.io/badge/pruebas-289%20pytest-0B4F4A>)
+![Pruebas](<https://img.shields.io/badge/pruebas-294%20pytest-0B4F4A>)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-2E7D32)
 
 > **Aviso educativo.** Este proyecto no es un dispositivo médico, no emite diagnósticos y no
@@ -171,6 +171,7 @@ make run           # servidor en 127.0.0.1:8765
 make migrate       # aplica migraciones
 make install-ml    # TensorFlow para el modelo real
 make model-status  # diagnóstico del artefacto .h5
+make scan-skill    # audita la skill con SkillSpector
 make superuser     # crea un administrador
 make deploy-check  # verifica configuración de producción
 ```
@@ -281,12 +282,26 @@ el mensaje de error indica autenticación, TLS o conexión.
 make check
 ```
 
-- **289 pruebas** con pytest y patrón AAA.
+- **294 pruebas** con pytest y patrón AAA.
 - Cobertura de modelos, formularios, servicios, pipeline de imágenes, PDF, correo,
   permisos, accesos, comandos y flujo clínico completo.
 - Ruff para lint y formato; `ty` para tipos (con las reglas de Django documentadas en
   `CONSTITUTION.md`).
 - CI en GitHub Actions con PostgreSQL de servicio.
+- `pytest` corre con `filterwarnings = error`: un warning no ignorado rompe la suite.
+
+### Spec, TDD y herramientas agénticas
+
+- **Spec:** [`specs/001-validacion-preprocesamiento/spec.md`](specs/001-validacion-preprocesamiento/spec.md),
+  con criterios de aceptación verificables.
+- **TDD:** evidencia rojo → verde → refactor en
+  [`docs/tdd/2026-12-07-validacion-preprocesamiento.md`](docs/tdd/2026-12-07-validacion-preprocesamiento.md).
+- **MCP Engram:** conectado en [`.opencode/opencode.json`](.opencode/opencode.json); la
+  decisión está guardada como memoria `#1` del proyecto. Evidencia en
+  [`docs/engram/2026-12-07-validacion-preprocesamiento.md`](docs/engram/2026-12-07-validacion-preprocesamiento.md).
+- **Skill auditada:** `.opencode/skills/radiografia-segura/`, auditada con SkillSpector 2.13.9
+  con resultado **SAFE**, 0 hallazgos. Reporte en
+  [`docs/auditorias/skillspector-radiografia-segura.md`](docs/auditorias/skillspector-radiografia-segura.md).
 
 ```bash
 make test
@@ -390,8 +405,10 @@ UAO-Neumonia/
 │   └── ml/                  # pipeline de imágenes
 ├── templates/               # plantillas Django
 ├── static/                  # CSS, JS, fuentes Atkinson
-├── tests/                   # 289 pruebas
-├── docs/                    # arquitectura, modelo, capturas, legado
+├── tests/                   # 294 pruebas
+├── specs/                   # especificaciones y criterios de aceptación
+├── .opencode/               # MCP Engram, permisos y skill auditada
+├── docs/                   # arquitectura, modelo, TDD, auditorías, legado
 ├── MANUAL_EQUIPO.md         # manual vivo para Daniela, Jorge y Javier
 ├── scripts/start.sh
 ├── .github/                 # CI, PR, issues, Dependabot

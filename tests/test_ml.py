@@ -130,6 +130,25 @@ class TestPreprocess:
         with pytest.raises(PreprocessError):
             preprocess_image(None)
 
+    def test_rejects_nan(self):
+        image = np.full((32, 32), np.nan, dtype=np.float32)
+        with pytest.raises(PreprocessError, match="finit"):
+            preprocess_image(image)
+
+    def test_rejects_infinite(self):
+        image = np.full((32, 32), np.inf, dtype=np.float32)
+        with pytest.raises(PreprocessError, match="finit"):
+            preprocess_image(image)
+
+    def test_rejects_empty_array(self):
+        image = np.empty((0, 32), dtype=np.uint8)
+        with pytest.raises(PreprocessError, match="vacía"):
+            preprocess_image(image)
+
+    def test_output_is_finite(self, png_bytes):
+        batch = preprocess_image(read_image_bytes(png_bytes))
+        assert np.isfinite(batch).all()
+
     def test_invalid_size(self, png_bytes):
         array = read_image_bytes(png_bytes)
         with pytest.raises(PreprocessError):

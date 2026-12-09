@@ -73,7 +73,7 @@ testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["."]
 DJANGO_SETTINGS_MODULE = "src.config.settings_test"
-filterwarnings = ["ignore::DeprecationWarning"]
+filterwarnings = ["error"]
 
 [tool.coverage.run]
 source = ["src"]

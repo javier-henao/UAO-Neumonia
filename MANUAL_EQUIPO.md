@@ -1,6 +1,6 @@
 # Manual del equipo — UAO Neumonía
 
-> **Documento vivo.** Última actualización: **2026-12-07**. Versión **1.0**.
+> **Documento vivo.** Última actualización: **2026-12-07**. Versión **1.1**.
 >
 > Si un cambio toca código, comandos, arquitectura, modelo, CI o despliegue, este archivo se
 > actualiza **en el mismo Pull Request**. La regla se verifica en CI y en la plantilla de PR.
@@ -64,6 +64,7 @@ Este manual se actualiza **cuando cambie el proyecto**. No es un documento de un
 | El modelo, sus pesos o el modo demo        | 9. Modelo                         |
 | El PDF, el correo o la auditoría          | 10. PDF, correo y trazabilidad    |
 | Las pruebas o la CI                        | 11. Calidad y CI                  |
+| MCP, skills, permisos o TDD               | 18. OpenCode, MCP y skills        |
 | Las reglas de ramas, PR o merge            | 12. Git y PRs                     |
 | Railway, el dominio o los volúmenes       | 13. Railway desde GitHub          |
 | Un integrante o una responsabilidad        | 2. Equipo                         |
@@ -131,6 +132,7 @@ make test-cov       # pytest + cobertura
 make check          # lint + formato + tipos + pruebas
 make model-status   # diagnóstico del .h5
 make email-test TO=correo@ejemplo.com
+make scan-skill     # audita la skill con SkillSpector
 make pr-merge PR=123
 ```
 
@@ -249,12 +251,24 @@ en bordes o material externo; la revisión profesional es obligatoria.
 
 ## 11. Calidad y CI
 
-- **289 pruebas** con pytest y patrón AAA.
+- **294 pruebas** con pytest y patrón AAA.
 - Ruff para lint/formato, `ty` para tipos, pre-commit y GitHub Actions.
+- `pytest` corre con `filterwarnings = error`: un warning no ignorado puede romper el build.
 - La CI corre con PostgreSQL de servicio, `uv sync --frozen`, Ruff, `ty` y pytest.
 - El workflow `Manual del equipo` exige actualizar este archivo en PRs que tocan código o
   infraestructura.
 - Antes de pedir revisión: `make check` y `uv run pre-commit run --all-files`.
+
+### Spec y TDD
+
+- Spec: [`specs/001-validacion-preprocesamiento/spec.md`](specs/001-validacion-preprocesamiento/spec.md).
+- Plan: [`specs/001-validacion-preprocesamiento/plan.md`](specs/001-validacion-preprocesamiento/plan.md).
+- Tareas: [`specs/001-validacion-preprocesamiento/tasks.md`](specs/001-validacion-preprocesamiento/tasks.md).
+- Evidencia rojo → verde → refactor:
+  [`docs/tdd/2026-12-07-validacion-preprocesamiento.md`](docs/tdd/2026-12-07-validacion-preprocesamiento.md).
+
+Regla: primero se escribe la prueba que falla, luego el código mínimo y después el refactor.
+No se elimina ninguna prueba existente.
 
 ```bash
 make check
@@ -396,10 +410,90 @@ railway service source connect --repo javier-henao/UAO-Neumonia --branch main --
 | Fecha      | Versión | Cambio                                                                                                 | Autor        |
 | ---------- | -------- | ------------------------------------------------------------------------------------------------------ | ------------ |
 | 2026-12-07 | 1.0      | Manual inicial: equipo, arquitectura, comandos, modelo real, CI, Railway desde GitHub y regla de ramas | Javier Henao |
+| 2026-12-07 | 1.1      | Validación NaN/Inf, spec y TDD, MCP Engram, skill auditada SAFE, permisos OpenCode y 294 pruebas | Javier Henao |
 
 > Agrega una fila por cada actualización. No borres el historial.
 
-## 18. Enlaces útiles
+## 18. OpenCode, MCP y skills
+
+### Spec y TDD
+
+La mejora de validación de imágenes está especificada en
+[`specs/001-validacion-preprocesamiento/spec.md`](specs/001-validacion-preprocesamiento/spec.md).
+El ciclo aplicado fue **rojo → verde → refactor**:
+
+1. Se agregaron pruebas para `NaN`, infinitos, arreglo vacío y salida finita.
+2. Se confirmó que tres fallaban (`DID NOT RAISE` y `cv2.error`).
+3. Se implementó `_validate_array` y se capturó `PreprocessError` en `create_study`.
+4. Se limpiaron warnings y se ejecutó `make check`.
+
+Evidencia completa en
+[`docs/tdd/2026-12-07-validacion-preprocesamiento.md`](docs/tdd/2026-12-07-validacion-preprocesamiento.md).
+
+### MCP Engram
+
+Instalación en macOS:
+
+```bash
+brew tap gentleman-programming/tap
+brew install gentleman-programming/tap/engram
+```
+
+El proyecto declara el MCP en [`.opencode/opencode.json`](.opencode/opencode.json):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "engram": {
+        "type": "local",
+        "command": ["engram", "mcp"]
+      }
+    }
+  }
+}
+```
+
+Verificación:
+
+```bash
+opencode mcp list
+# ✓ engram  connected
+engram search "preprocesamiento" --project uao-neumonia
+```
+
+La decisión está guardada como memoria `#1` del proyecto `uao-neumonia`. Evidencia:
+[`docs/engram/2026-12-07-validacion-preprocesamiento.md`](docs/engram/2026-12-07-validacion-preprocesamiento.md).
+
+### Permisos de OpenCode
+
+- Todo comando shell se permite por defecto.
+- `git push` pide confirmación.
+- `git push --force`, `git reset --hard`, `rm -rf` y `sudo` están bloqueados.
+- Los comandos de lectura, pruebas, Ruff y `make check` no piden confirmación.
+
+### Skill auditada
+
+La skill del proyecto vive en
+[`.opencode/skills/radiografia-segura/SKILL.md`](.opencode/skills/radiografia-segura/SKILL.md).
+Se auditó con SkillSpector 2.13.9 y `--no-llm`:
+
+```bash
+uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
+skillspector scan .opencode/skills/radiografia-segura/ --no-llm
+```
+
+| Resultado | Valor |
+|---|---|
+| Recomendación | **SAFE** |
+| Riesgo | 0 / LOW |
+| Hallazgos | 0 |
+| Scripts ejecutables | No |
+
+Reporte: [`docs/auditorias/skillspector-radiografia-segura.md`](docs/auditorias/skillspector-radiografia-segura.md)
+y su JSON adjunto.
+
+## 19. Enlaces útiles
 
 - [README](README.md)
 - [Constitución](CONSTITUTION.md)
