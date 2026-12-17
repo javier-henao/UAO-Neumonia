@@ -7,7 +7,8 @@ SHELL := /bin/bash
 
 .PHONY: help install install-ml dev pre-commit-install pre-commit lint format format-check \
         typecheck test test-cov check db-create migrate makemigrations seed run model-status \
-        email-test scan-skill superuser deploy-check docker-build docker-up docker-down pr-merge clean
+        email-test scan-skill superuser deploy-check docker-build docker-up docker-down pr-merge \
+        informe-figures informe-cover informe commands audit clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -91,6 +92,21 @@ docker-down: ## Detiene los contenedores
 pr-merge: ## Squash + merge + borra rama: make pr-merge PR=123
 	@test -n "$(PR)" || (echo "Uso: make pr-merge PR=123" && exit 1)
 	gh pr merge "$(PR)" --squash --delete-branch
+
+informe-figures: ## Genera los diagramas propios del informe final
+	uv run python scripts/build_informe_figures.py
+
+informe-cover: ## Genera la portada institucional UAO del informe final
+	uv run python scripts/build_informe_cover.py
+
+informe: informe-cover informe-figures ## Genera el informe final Word con branding UAO
+	uv run python scripts/build_informe_docx.py
+
+commands: ## Verifica que docs/COMANDOS.md esté sincronizado con targets, scripts y endpoints
+	uv run python scripts/check_commands_doc.py
+
+audit: check commands ## Auditoría del estándar, pruebas, informe y comandos
+	uv run python scripts/audit_repo.py
 
 clean: ## Limpia cachés y artefactos
 	rm -rf .pytest_cache .ruff_cache .mypy_cache dist build htmlcov .coverage

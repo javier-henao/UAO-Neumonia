@@ -174,7 +174,13 @@ make model-status  # diagnóstico del artefacto .h5
 make scan-skill    # audita la skill con SkillSpector
 make superuser     # crea un administrador
 make deploy-check  # verifica configuración de producción
+make informe       # regenera portada, diagramas y DOCX del informe final
+make commands      # verifica que docs/COMANDOS.md esté sincronizado
+make audit         # ejecuta check, commands y auditoría del informe
 ```
+
+La referencia completa de comandos, scripts, extras, variables y endpoints está en
+[`docs/COMANDOS.md`](docs/COMANDOS.md).
 
 ## Arquitectura
 
@@ -292,6 +298,11 @@ make check
 
 ### Spec, TDD y herramientas agénticas
 
+- **Django 6.1.4 y correo:** el bump de Dependabot actualizó `uv.lock` a Django 6.1.4, que marca
+  `EMAIL_*` como deprecado. `pytest` ignora solo ese aviso (`RemovedInDjango2028Warning`) y mantiene
+  `error` para los demás; migrar la configuración a `MAILERS` antes de Django 2028 es deuda técnica.
+- **Informe final:** [`docs/INFORME_FINAL_UAO_NEUMONIA.md`](docs/INFORME_FINAL_UAO_NEUMONIA.md) y
+  `docs/INFORME_FINAL_UAO_NEUMONIA.docx`; se regeneran con `make informe`.
 - **Spec:** [`specs/001-validacion-preprocesamiento/spec.md`](specs/001-validacion-preprocesamiento/spec.md),
   con criterios de aceptación verificables.
 - **TDD:** evidencia rojo → verde → refactor en
@@ -408,9 +419,10 @@ UAO-Neumonia/
 ├── tests/                   # 294 pruebas
 ├── specs/                   # especificaciones y criterios de aceptación
 ├── .opencode/               # MCP Engram, permisos y skill auditada
-├── docs/                   # arquitectura, modelo, TDD, auditorías, legado
+├── docs/                   # arquitectura, modelo, TDD, auditorías, legado, comandos e informe
+│   └── figures/informe/    # portada, diagramas y capturas del informe final
 ├── MANUAL_EQUIPO.md         # manual vivo para Daniela, Jorge y Javier
-├── scripts/start.sh
+├── scripts/                 # start.sh y generadores del informe (portada, figuras, DOCX)
 ├── .github/                 # CI, PR, issues, Dependabot
 ├── Dockerfile
 ├── docker-compose.yml
@@ -453,6 +465,19 @@ El proyecto tiene un manual vivo para los integrantes en
 arquitectura, el modelo, el flujo de PRs, el despliegue en Railway y los problemas frecuentes.
 Cualquier PR que cambie código o infraestructura debe actualizarlo; la CI lo verifica con el
 workflow `Manual del equipo`.
+
+## Informe final
+
+El informe final para el docente está en
+[`docs/INFORME_FINAL_UAO_NEUMONIA.docx`](docs/INFORME_FINAL_UAO_NEUMONIA.docx), con su fuente
+Markdown en [`docs/INFORME_FINAL_UAO_NEUMONIA.md`](docs/INFORME_FINAL_UAO_NEUMONIA.md) y sus
+figuras en `docs/figures/informe/`. Para regenerarlo desde cero:
+
+```bash
+make informe     # portada UAO + diagramas + DOCX
+make commands    # verifica docs/COMANDOS.md
+make audit       # check + commands + auditoría del informe
+```
 
 ## Licencia y créditos
 
