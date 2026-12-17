@@ -72,7 +72,7 @@ y las certificaciones sanitarias correspondientes.
 | Categoría | Tecnología |
 |-----------|------------|
 | **Lenguaje** | Python 3.13+ |
-| **Framework web** | Django 5.2 LTS |
+| **Framework web** | Django 6.1.4 en `uv.lock` (base 5.2+; bump de Dependabot #7) |
 | **Base de datos** | PostgreSQL 17 |
 | **Gestor de paquetes y entorno** | `uv` (prohibido `pip` y `requirements.txt`) |
 | **Tipado estático** | `ty` (con reglas de Django documentadas abajo) |
@@ -147,7 +147,9 @@ UAO-Neumonia/
 | GitHub Actions | CI (PostgreSQL + lint + tipos + pruebas) | `.github/workflows/ci.yml` |
 
 - `make check` ejecuta lint, formato, tipos y pruebas.
-- `pytest` corre con `filterwarnings = error`; un warning no ignorado rompe el build.
+- `pytest` corre con `filterwarnings = error`; un warning no ignorado rompe el build. La única
+  excepción es el aviso `RemovedInDjango2028Warning` de `EMAIL_*` y `get_connection()` introducido
+  por Django 6.1.4; migrar la configuración de correo a `MAILERS` antes de Django 2028.
 - Cada mejora relevante parte de una spec con criterios de aceptación y un ciclo TDD
   rojo → verde → refactor.
 - El MCP de Engram guarda decisiones técnicas; la skill `radiografia-segura` se audita con

@@ -12,6 +12,10 @@
 | [`auditorias/skillspector-radiografia-segura.md`](auditorias/skillspector-radiografia-segura.md) | Auditoría SkillSpector de la skill del proyecto. |
 | [`engram/2026-12-07-validacion-preprocesamiento.md`](engram/2026-12-07-validacion-preprocesamiento.md) | Decisión guardada en Engram y configuración MCP. |
 | [`capturas/`](capturas/) | Capturas reales de la interfaz en claro, oscuro y móvil. |
+| [`COMANDOS.md`](COMANDOS.md) | Referencia de targets, scripts, extras, variables de entorno y endpoints. |
+| [`INFORME_FINAL_UAO_NEUMONIA.md`](INFORME_FINAL_UAO_NEUMONIA.md) | Fuente Markdown del informe final para el docente. |
+| [`INFORME_FINAL_UAO_NEUMONIA.docx`](INFORME_FINAL_UAO_NEUMONIA.docx) | Informe final Word con branding UAO generado con `make informe`. |
+| [`figuras/informe/`](figures/informe/) | Portada institucional, diagramas propios y capturas del informe final. |
 
 Reglas:
 

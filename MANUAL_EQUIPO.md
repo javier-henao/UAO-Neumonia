@@ -1,6 +1,6 @@
 # Manual del equipo — UAO Neumonía
 
-> **Documento vivo.** Última actualización: **2026-12-07**. Versión **1.1**.
+> **Documento vivo.** Última actualización: **2026-12-16**. Versión **1.2**.
 >
 > Si un cambio toca código, comandos, arquitectura, modelo, CI o despliegue, este archivo se
 > actualiza **en el mismo Pull Request**. La regla se verifica en CI y en la plantilla de PR.
@@ -21,8 +21,8 @@ profesional. No se usan datos reales en el repositorio.
 | Repositorio | https://github.com/javier-henao/UAO-Neumonia (privado)                    |
 | Aplicación | https://uao-neumonia-production.up.railway.app/                           |
 | Salud       | https://uao-neumonia-production.up.railway.app/salud/                     |
-| Stack       | Python 3.13, Django 5.2, PostgreSQL 17, TensorFlow 2.22 opcional, Railway |
-| Estado      | Funcional en local y en Railway; CI en verde                              |
+| Stack       | Python 3.13, Django 6.1.4 en uv.lock (base 5.2+), PostgreSQL 17, TensorFlow 2.22 opcional, Railway |
+| Estado      | Funcional en local y en Railway; CI de main en rojo al corte por aviso EMAIL_* de Django 6.1.4 (corrección en el PR del informe) |
 
 ## 2. Equipo y responsabilidades
 
@@ -134,9 +134,13 @@ make model-status   # diagnóstico del .h5
 make email-test TO=correo@ejemplo.com
 make scan-skill     # audita la skill con SkillSpector
 make pr-merge PR=123
+make informe        # portada, diagramas y DOCX del informe final
+make commands       # verifica docs/COMANDOS.md
+make audit          # check + commands + auditoría del informe
 ```
 
-Antes de abrir un PR: `make check` debe estar en verde.
+Antes de abrir un PR: `make check` debe estar en verde. La referencia completa de targets, scripts,
+extras, variables y endpoints está en [`docs/COMANDOS.md`](docs/COMANDOS.md).
 
 ## 7. Arquitectura
 
@@ -254,9 +258,14 @@ en bordes o material externo; la revisión profesional es obligatoria.
 - **294 pruebas** con pytest y patrón AAA.
 - Ruff para lint/formato, `ty` para tipos, pre-commit y GitHub Actions.
 - `pytest` corre con `filterwarnings = error`: un warning no ignorado puede romper el build.
+- **Django 6.1.4:** el bump de Dependabot (#7) marcó `EMAIL_*` como deprecado. `pytest` ignora solo
+  los avisos `RemovedInDjango2028Warning` de `EMAIL_*` y `get_connection()`; migrar a `MAILERS`
+  antes de Django 2028 es deuda técnica registrada en el informe final.
 - La CI corre con PostgreSQL de servicio, `uv sync --frozen`, Ruff, `ty` y pytest.
 - El workflow `Manual del equipo` exige actualizar este archivo en PRs que tocan código o
   infraestructura.
+- **Informe final:** `docs/INFORME_FINAL_UAO_NEUMONIA.md` y `.docx`; se regeneran con
+  `make informe`, se verifican con `make commands` y `make audit`.
 - Antes de pedir revisión: `make check` y `uv run pre-commit run --all-files`.
 
 ### Spec y TDD
@@ -411,6 +420,7 @@ railway service source connect --repo javier-henao/UAO-Neumonia --branch main --
 | ---------- | -------- | ------------------------------------------------------------------------------------------------------ | ------------ |
 | 2026-12-07 | 1.0      | Manual inicial: equipo, arquitectura, comandos, modelo real, CI, Railway desde GitHub y regla de ramas | Javier Henao |
 | 2026-12-07 | 1.1      | Validación NaN/Inf, spec y TDD, MCP Engram, skill auditada SAFE, permisos OpenCode y 294 pruebas | Javier Henao |
+| 2026-12-16 | 1.2      | Informe final Word con branding UAO, generadores reproducibles, docs/COMANDOS.md, targets informe, commands y audit, filtro de deprecación EMAIL_* de Django 6.1.4 | Javier Henao |
 
 > Agrega una fila por cada actualización. No borres el historial.
 
@@ -501,5 +511,8 @@ y su JSON adjunto.
 - [Modelo](docs/modelo.md)
 - [Publicación y GitHub](docs/publicacion.md)
 - [Contribución](CONTRIBUTING.md)
+- [Comandos](docs/COMANDOS.md)
+- [Informe final (fuente Markdown)](docs/INFORME_FINAL_UAO_NEUMONIA.md)
+- [Informe final (Word)](docs/INFORME_FINAL_UAO_NEUMONIA.docx)
 - [Repositorio](https://github.com/javier-henao/UAO-Neumonia)
 - [Aplicación en Railway](https://uao-neumonia-production.up.railway.app/)
